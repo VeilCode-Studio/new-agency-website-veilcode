@@ -308,3 +308,25 @@ export const testimonials = pgTable("testimonials", {
 });
 
 export type Testimonial = typeof testimonials.$inferSelect;
+
+// MCP controls are kept in app_settings; connections and operations stay private.
+export const mcpConnections = pgTable("mcp_connections", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  clientId: text("client_id").notNull(),
+  email: text("email").notNull(),
+  enabled: boolean("enabled").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  lastSeenAt: timestamp("last_seen_at").defaultNow().notNull(),
+});
+
+export const mcpOperations = pgTable("mcp_operations", {
+  id: text("id").primaryKey(),
+  connectionId: text("connection_id").notNull(),
+  tool: text("tool").notNull(),
+  fingerprint: text("fingerprint").notNull(),
+  status: text("status").notNull(),
+  result: jsonb("result").$type<Record<string, unknown>>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  finishedAt: timestamp("finished_at"),
+});

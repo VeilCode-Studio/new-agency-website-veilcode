@@ -31,6 +31,7 @@ const NAV = [
   { href: "/admin/inquiries",  label: "Inquiries",   icon: Inbox },
   { href: "/admin/newsletter", label: "Newsletter",  icon: Mail },
   { href: "/admin/settings",   label: "Settings",    icon: Settings },
+  { href: "/admin/mcp",        label: "Agent Access", icon: ShieldCheck },
   { href: "/admin/access",     label: "Team Access", icon: ShieldCheck },
 ] as const;
 

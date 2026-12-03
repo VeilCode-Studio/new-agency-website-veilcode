@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db/drizzle";
 import { newsletterCampaigns, newsletterSubscriptionTable } from "@/db/schema";
 import { getAdminContext } from "@/lib/auth/admin";
@@ -32,10 +32,12 @@ export async function POST(
     if (campaign.status === "sending") return NextResponse.json({ error: "Send in progress" }, { status: 409 });
 
     //  mark as sending
-    await db
+    const [claimed] = await db
       .update(newsletterCampaigns)
       .set({ status: "sending", updatedAt: new Date() })
-      .where(eq(newsletterCampaigns.id, numId));
+      .where(and(eq(newsletterCampaigns.id, numId), eq(newsletterCampaigns.status, campaign.status), eq(newsletterCampaigns.updatedAt, campaign.updatedAt)))
+      .returning({ id: newsletterCampaigns.id });
+    if (!claimed) return NextResponse.json({ error: "Campaign changed or a send started. Refresh before trying again." }, { status: 409 });
 
     const subscribers = await db
       .select({ id: newsletterSubscriptionTable.id, email: newsletterSubscriptionTable.email })
