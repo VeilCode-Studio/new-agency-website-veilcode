@@ -9,13 +9,14 @@ import { addAdminAction, type AddAdminState } from "./actions";
 
 const initialState: AddAdminState = { ok: false };
 
-export function AddAdminForm() {
+export function AddAdminForm({ requestKey }: { requestKey: string }) {
   const [state, formAction, pending] = useActionState(addAdminAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state.ok) {
-      toast.success("Admin added");
+      if (state.error) toast.warning(state.error);
+      else toast.success(state.message ?? "Invitation sent");
       formRef.current?.reset();
     } else if (state.error) {
       toast.error(state.error);
@@ -28,6 +29,7 @@ export function AddAdminForm() {
       action={formAction}
       className="flex flex-wrap items-end gap-3 rounded-xl border border-line bg-surface/40 p-4"
     >
+      <input type="hidden" name="requestKey" value={requestKey} />
       <div className="flex-1 min-w-55">
         <Label htmlFor="email" className="text-xs text-ink-muted">
           Email
@@ -56,8 +58,9 @@ export function AddAdminForm() {
         />
       </div>
       <Button type="submit" variant="default" disabled={pending}>
-        {pending ? "Adding…" : "Grant admin access"}
+        {pending ? "Sending…" : "Invite teammate"}
       </Button>
+      <p role={state.error ? "alert" : "status"} className="w-full text-sm text-ink-muted">{state.error ?? state.message}</p>
     </form>
   );
 }

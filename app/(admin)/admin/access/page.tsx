@@ -5,6 +5,8 @@ import { getBootstrapAdminEmails, requireAdmin } from "@/lib/auth/admin";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { AddAdminForm } from "./AddAdminForm";
 import { RemoveAdminButton } from "./RemoveAdminButton";
+import { SendInvitationButton } from "./SendInvitationButton";
+import { randomUUID } from "node:crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +35,7 @@ export default async function AccessPage() {
     <>
       <PageHeader
         title="Team Access"
-        description="Grant admin access to teammates by email. The next time they sign in, they'll land directly in the admin panel."
+        description="Invite teammates by email to manage the website."
       />
 
       {schemaMissing && (
@@ -47,9 +49,9 @@ export default async function AccessPage() {
         </div>
       )}
 
-      <AddAdminForm />
+      <AddAdminForm requestKey={randomUUID()} />
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-line">
+      <div className="mt-6 overflow-x-auto rounded-xl border border-line">
         <table className="w-full text-sm">
           <thead className="bg-surface/40 text-left text-[11px] uppercase tracking-wider text-ink-muted">
             <tr>
@@ -102,7 +104,10 @@ export default async function AccessPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <RemoveAdminButton id={row.id} email={row.email} disabled={isSelf} />
+                      <div className="flex items-start justify-end gap-2">
+                        {!isSelf && <SendInvitationButton email={row.email} requestKey={randomUUID()} />}
+                        <RemoveAdminButton id={row.id} email={row.email} disabled={isSelf} />
+                      </div>
                     </td>
                   </tr>
                 );
