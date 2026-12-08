@@ -12,16 +12,18 @@ export const metadata: Metadata = {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider>
+    <ClerkProvider localization={{
+      signIn: { start: { title: "Sign in", titleCombined: "Sign in", subtitle: " ", subtitleCombined: " " } },
+    }}>
       <main className="workspace-scope workspace-scene workspace-auth">
         <div className="workspace-auth-card workspace-glass">
           <div className="workspace-auth-brand">
             <Link href="/" className="workspace-brand">
               <span className="workspace-mark" aria-hidden="true">V</span>
-              <span><strong>VeilCode</strong><small>Workspace</small></span>
+              <span><strong>VeilCode</strong></span>
             </Link>
             <Button asChild variant="ghost" className="workspace-icon-button">
-              <Link href="/">View site <ArrowUpRight aria-hidden="true" /></Link>
+              <Link href="/" aria-label="Back to website" title="Back to website"><ArrowUpRight aria-hidden="true" /></Link>
             </Button>
           </div>
           {children}
