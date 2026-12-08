@@ -308,6 +308,17 @@
   .workspace-auth .workspace-auth-clerk-input { font-size: 1rem; }
 }
 
+@media (max-height: 44rem) {
+  .workspace-auth-card { padding: .75rem; }
+  .workspace-auth-brand { margin-block-end: .4rem; }
+  .workspace-auth-note { margin-block-end: .4rem; font-size: .75rem; }
+  .workspace-auth .cl-card { gap: .75rem; }
+  .workspace-auth .cl-header { gap: .25rem; }
+  .workspace-auth .cl-main { gap: .75rem; }
+  .workspace-auth .cl-form { gap: .75rem; }
+  .workspace-auth .cl-formFieldRow { gap: .25rem; }
+}
+
 @media (forced-colors: active) {
   .workspace-nav a[aria-current] { border-inline-start: 3px solid Highlight; }
 }
