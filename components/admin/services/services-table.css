@@ -1,0 +1,30 @@
+.services-table-shell { container-type: inline-size; min-inline-size: 0; }
+.services-table-scroll { max-inline-size: 100%; overflow-x: auto; }
+.services-table-scroll:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.services-table { table-layout: fixed; min-inline-size: 27rem; border-collapse: separate; border-spacing: 0; }
+.services-table th:first-child { inline-size: 3rem; }
+.services-table th:nth-child(2) { inline-size: 24%; }
+.services-table th:nth-child(3) { inline-size: 5rem; }
+.services-table th:nth-child(5) { inline-size: 7rem; }
+.services-table th:nth-child(6) { inline-size: 5.5rem; }
+.services-table th.services-table-actions { inline-size: 8.5rem; }
+.services-table .services-table-actions {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: -1px 0 0 var(--line);
+}
+.services-table .services-table-actions :is(a, button) { flex-shrink: 0; }
+.services-table td { border-block-start: 1px solid var(--line); }
+@container (width < 64rem) {
+  .services-table tr > :nth-child(4):not([colspan]) { display: none; }
+  .services-table th:nth-child(2) { inline-size: auto; }
+}
+@container (width < 48rem) {
+  .services-table tr > :is(:nth-child(3), :nth-child(5)):not([colspan]) { display: none; }
+}
+@container (width < 34rem) {
+  .services-table tr > :first-child:not([colspan]) { display: none; }
+  .services-table th:nth-child(2) { inline-size: auto; }
+}

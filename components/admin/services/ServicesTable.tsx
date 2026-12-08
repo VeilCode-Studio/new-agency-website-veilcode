@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Pencil, Trash2, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import "./services-table.css";
 import {
   deleteServiceAction,
   togglePublishServiceAction,
@@ -88,8 +89,10 @@ export function ServicesTable({ rows: initialRows }: { rows: ServiceListRow[] })
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line">
-      <table className="w-full text-sm">
+    <div className="services-table-shell">
+    <div className="services-table-scroll rounded-xl border border-line" role="region" aria-label="Services table" tabIndex={0}>
+      <table className="services-table w-full text-sm">
+        <caption className="sr-only">Services and their publishing, preview, edit and delete actions</caption>
         <thead className="bg-surface/40 text-left text-[11px] uppercase tracking-wider text-ink-muted">
           <tr>
             <th className="px-4 py-3 w-10 text-center">#</th>
@@ -98,7 +101,7 @@ export function ServicesTable({ rows: initialRows }: { rows: ServiceListRow[] })
             <th className="hidden px-4 py-3 lg:table-cell">Tagline</th>
             <th className="hidden px-4 py-3 md:table-cell">Updated</th>
             <th className="px-4 py-3 text-center">Status</th>
-            <th className="px-4 py-3 text-right">Actions</th>
+            <th scope="col" className="services-table-actions px-4 py-3 text-right">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -130,7 +133,7 @@ export function ServicesTable({ rows: initialRows }: { rows: ServiceListRow[] })
                         {row.icon}
                       </div>
                       <div className="min-w-0">
-                        <div className="truncate font-medium text-ink">{row.title}</div>
+                        <div className="whitespace-normal break-words font-medium text-ink">{row.title}</div>
                         <div className="truncate font-mono text-[10px] text-ink-faint">
                           {row.number}
                         </div>
@@ -189,11 +192,12 @@ export function ServicesTable({ rows: initialRows }: { rows: ServiceListRow[] })
                   </td>
 
                   {/* Actions */}
-                  <td className="px-4 py-3 text-right">
+                  <td className="services-table-actions px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <Link
                         href={`/admin/services/${row.id}/preview`}
                         title="Preview service"
+                        aria-label={`Preview ${row.title}`}
                         className="inline-grid size-7 place-items-center rounded-md border border-line text-ink-muted transition-colors hover:border-line-hi hover:text-ink"
                       >
                         <Eye className="size-3.5" />
@@ -201,6 +205,7 @@ export function ServicesTable({ rows: initialRows }: { rows: ServiceListRow[] })
                       <Link
                         href={`/admin/services/${row.id}/edit`}
                         title="Edit service"
+                        aria-label={`Edit ${row.title}`}
                         className="inline-grid size-7 place-items-center rounded-md border border-line text-ink-muted transition-colors hover:border-line-hi hover:text-ink"
                       >
                         <Pencil className="size-3.5" />
@@ -212,6 +217,7 @@ export function ServicesTable({ rows: initialRows }: { rows: ServiceListRow[] })
                         }
                         disabled={isPending}
                         title="Delete service"
+                        aria-label={`Delete ${row.title}`}
                         className={cn(
                           "inline-grid size-7 place-items-center rounded-md border transition-colors",
                           isConfirming
@@ -229,7 +235,7 @@ export function ServicesTable({ rows: initialRows }: { rows: ServiceListRow[] })
                 {isConfirming && (
                   <tr className="border-t border-destructive/20 bg-destructive/5">
                     <td colSpan={7} className="px-4 py-2.5">
-                      <div className="flex items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
                         <p className="text-xs text-ink-muted">
                           Permanently delete{" "}
                           <span className="font-medium text-ink">{row.title}</span>?
@@ -261,6 +267,7 @@ export function ServicesTable({ rows: initialRows }: { rows: ServiceListRow[] })
           })}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }
