@@ -36,6 +36,7 @@ test("official MCP client initializes, discovers tools and receives validated re
         export const mutateRecord = async () => ({ id: 1 });
       ` }));
       builder.onLoad({ filter: /lib[\\/]mcp[\\/]actions\.ts$/ }, () => ({ contents: "export const manageAccess = async()=>({}); export const changeChatbot = async()=>({}); export const uploadImage = async()=>({}); export const deleteImage = async()=>({}); export const sendCampaign = async()=>({});" }));
+      builder.onLoad({ filter: /lib[\\/]mcp[\\/]locations\.ts$/ }, () => ({ contents: "export const listLocations = async()=>({records:[]}); export const getLocation = async()=>({path:'uganda',revision:1}); export const mutateLocation = async()=>({path:'uganda/test-city',revision:1});" }));
     },
   }] });
   await writeFile(target, result.outputFiles[0].contents);
@@ -53,7 +54,14 @@ test("official MCP client initializes, discovers tools and receives validated re
     client = new Client({ name: "veilcode-test", version: "1.0.0" });
     await client.connect(transport);
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 12);
+    assert.equal(tools.length, 20);
+    for (const name of ["get_location_schema", "list_locations", "get_location", "create_location", "update_location", "publish_location", "unpublish_location", "delete_location"]) {
+      assert.ok(tools.some(tool => tool.name === name), name);
+    }
+    const locationSchema = await client.callTool({ name: "get_location_schema", arguments: {} });
+    assert.equal(JSON.parse(locationSchema.content[0].text).draft.type, "object");
+    const invalidLocation = await client.callTool({ name: "create_location", arguments: { path: "../bad", content: {}, requestKey: "test-location-invalid" } });
+    assert.equal(invalidLocation.isError, true);
     assert.ok(tools.some(tool => tool.name === "send_campaign" && tool.annotations.destructiveHint));
     assert.ok(!tools.some(tool => /policy|connection_enabled|sql|shell/.test(tool.name)));
     const connected = await client.callTool({ name: "get_connection", arguments: {} });
