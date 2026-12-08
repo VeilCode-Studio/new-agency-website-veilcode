@@ -59,7 +59,15 @@ function AdminNav({ inSheet = false }: { inSheet?: boolean }) {
 }
 
 export function AdminSidebar() {
-  return <aside className="workspace-sidebar workspace-glass"><AdminNav /></aside>;
+  return (
+    <aside className="workspace-sidebar workspace-glass">
+      <Link href="/admin" className="workspace-brand workspace-sidebar-brand">
+        <span className="workspace-mark" aria-hidden="true">V</span>
+        <span><strong>VeilCode</strong><small>Workspace</small></span>
+      </Link>
+      <AdminNav />
+    </aside>
+  );
 }
 
 export function AdminMobileNav() {

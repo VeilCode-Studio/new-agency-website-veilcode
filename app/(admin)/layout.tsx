@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const admin = await requireAdmin();
   return (
     <ClerkProvider>
-      <div className="workspace-scope workspace-scene">
+      <div className="workspace-scope workspace-scene workspace-admin">
         <a className="workspace-skip" href="#admin-content">Skip to content</a>
         <AdminHeader admin={admin} />
         <div className="workspace-grid">
