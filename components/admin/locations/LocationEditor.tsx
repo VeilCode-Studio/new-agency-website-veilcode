@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import type { locationPages } from "@/db/schema";
 import type { LocationContent } from "@/lib/locations/schema";
 import { saveLocation } from "@/app/(admin)/admin/locations/actions";
@@ -20,6 +20,7 @@ import { RichTextEditor } from "./RichTextEditor";
 import { VisualLocationBuilder } from "./VisualLocationBuilder";
 import { getLocationSections } from "@/lib/locations/sections";
 import type { LocationSection } from "@/lib/locations/schema";
+import { LocationStatus } from "./LocationStatus";
 
 type FieldSpec = readonly [name: string, label: string, style?: "long" | "required" | "required-long"];
 const repeaters: Array<[string, string, FieldSpec[], string?]> = [
@@ -106,7 +107,8 @@ const panelFields: Record<string, FieldSpec[]> = {
   search: [["countryName", "Location name", "required"], ["shortName", "Short display name", "required"], ["countryCode", "Two-letter country code", "required"], ["metaTitle", "Search title", "required"], ["metaDescription", "Search description", "required-long"]],
 };
 
-export function LocationEditor({ row, countries, canUnpublish = true }: {
+export function LocationEditor({ row, countries, canUnpublish = true, initialPreview }: {
+  initialPreview?: ReactNode;
   row?: typeof locationPages.$inferSelect;
   countries: Array<{ path: string; name: string }>;
   canUnpublish?: boolean;
@@ -201,7 +203,7 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
     {!row && <><input type="hidden" name="parent" value={parent} /><input type="hidden" name="slug" value={slug} /></>}
     <div className="location-editor-toolbar">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="outline">{row?.live ? "Published" : "Draft"}</Badge>
+        <LocationStatus published={Boolean(row?.live)} />
         <span className="text-sm text-muted-foreground" role="status">{pending ? "Saving…" : dirty || !row ? "Unsaved changes" : "Draft is saved"}</span>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -211,7 +213,7 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
       </div>
     </div>
     <p ref={errorRef} tabIndex={-1} role="alert" className="text-sm text-destructive">{state.error}</p>
-    <VisualLocationBuilder content={page as Partial<LocationContent>} path={path} sections={sections} selected={selected} onSelect={selectSection}
+    <VisualLocationBuilder initialPreview={initialPreview} content={page as Partial<LocationContent>} path={path} sections={sections} selected={selected} onSelect={selectSection}
       onChange={(next) => { setDirty(true); setPage((current) => ({ ...current, sections: next })); }}
       inspector={<div className="visual-legacy-fields">
         {active === "automatic" && <p className="text-sm text-muted-foreground">{chosen?.type === "existing" && chosen.source === "pricing" ? "This section uses the site's shared pricing. Use cards or rich text for a custom local offer." : "This section uses published pages from the website. Its links update automatically as you publish locations and services."} You can move, hide, or remove it here.</p>}

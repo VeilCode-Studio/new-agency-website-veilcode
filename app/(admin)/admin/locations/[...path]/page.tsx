@@ -8,6 +8,8 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
 import { LocationEditor } from "@/components/admin/locations/LocationEditor";
 import { getLocationMarket } from "@/constants/locations";
+import { LocationContentView } from "@/app/(client)/locations/location-content";
+import { getLocationSections } from "@/lib/locations/sections";
 
 export default async function EditLocation({ params, searchParams }: {
   params: Promise<{ path: string[] }>;
@@ -25,6 +27,7 @@ export default async function EditLocation({ params, searchParams }: {
         <Button asChild variant="outline"><Link href={`/admin/locations/preview/${path}`}>Preview saved draft</Link></Button>
       </div>} />
     {saved && <p role="status" className="mb-4 text-sm">{saved === "publish" ? "Published." : saved === "unpublish" ? "Unpublished." : "Draft saved."}</p>}
-    <LocationEditor key={row.revision} row={row} countries={[]} canUnpublish={!getLocationMarket(row.path)} />
+    <LocationEditor key={row.revision} row={row} countries={[]} canUnpublish={!getLocationMarket(row.path)}
+      initialPreview={<LocationContentView path={row.path} content={{ ...row.draft, sections: getLocationSections(row.draft) }} preview />} />
   </>;
 }

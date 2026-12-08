@@ -18,6 +18,7 @@ import { HeroUploader } from "@/components/admin/blog/BlogPostForm";
 import "@/app/(client)/locations/locations.css";
 
 type Props = {
+  initialPreview?: ReactNode;
   content: Partial<LocationContent>; path: string; sections: LocationSection[];
   selected: string; onSelect: (id: string) => void;
   onChange: (sections: LocationSection[]) => void; inspector: ReactNode;
@@ -110,18 +111,21 @@ function PreviewCanvas({ view, selected, mobile, onSelect }: { view: ReactNode; 
   </div>;
 }
 
-export function VisualLocationBuilder({ content, path, sections, selected, onSelect, onChange, inspector }: Props) {
+export function VisualLocationBuilder({ content, path, sections, selected, onSelect, onChange, inspector, initialPreview }: Props) {
   const [mobile, setMobile] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [undo, setUndo] = useState<{ section: LocationSection; index: number } | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  const [view, setView] = useState<ReactNode>(null);
+  const [view, setView] = useState<ReactNode>(initialPreview ?? null);
   const [error, setError] = useState("");
-  const [refreshing, setRefreshing] = useState(true);
+  const [refreshing, setRefreshing] = useState(!initialPreview);
   const request = useRef(0);
   const serialized = JSON.stringify(content);
+  const lastPreview = useRef(initialPreview ? path + "\n" + serialized : "");
   useEffect(() => {
+    const previewKey = path + "\n" + serialized;
+    if (lastPreview.current === previewKey) return;
     const ticket = ++request.current;
     let cancelled = false;
     const timer = setTimeout(async () => {
@@ -129,7 +133,7 @@ export function VisualLocationBuilder({ content, path, sections, selected, onSel
       try {
         const result = await renderLocationPreview(path, serialized);
         if (cancelled || ticket !== request.current) return;
-        if (result.view) { setView(result.view); setError(""); }
+        if (result.view) { setView(result.view); setError(""); lastPreview.current = previewKey; }
         else setError(result.error ?? "Preview unavailable.");
       } catch { if (!cancelled && ticket === request.current) setError("Preview could not load. Your draft has not been changed."); }
       finally { if (!cancelled && ticket === request.current) setRefreshing(false); }

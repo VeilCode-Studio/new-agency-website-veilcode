@@ -12,6 +12,8 @@ export type LocationIntent = "draft" | "publish" | "unpublish" | "delete";
 type WriteLocationInput = {
   path: string;
   create?: boolean;
+  /** Only the admin's server-validated typed confirmation can opt into deleting an original country. */
+  confirmedOriginalDelete?: boolean;
   revision?: number;
   intent: LocationIntent;
   content?: Record<string, unknown>;
@@ -27,7 +29,7 @@ export async function writeLocation(input: WriteLocationInput, beforeWrite: (pub
   if (input.create && (input.intent === "delete" || input.intent === "unpublish")) throw new Error("Create a draft before changing publication status.");
 
   const original = !city ? getLocationMarket(country) : null;
-  if (original && (input.intent === "unpublish" || input.intent === "delete")) {
+  if (original && (input.intent === "unpublish" || (input.intent === "delete" && !input.confirmedOriginalDelete))) {
     throw new Error("This country page is part of the site's main navigation and must stay published.");
   }
   let draft = current?.draft;
