@@ -1,13 +1,8 @@
-﻿"use client";
-
+"use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BookOpenText, Briefcase, FileText, Inbox, LayoutDashboard, Mail, MapPin, Menu,
-  MessageSquareQuote, Settings, ShieldCheck, Sparkles, UserRoundSearch, Users,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { BookOpenText, Briefcase, FileText, Inbox, LayoutDashboard, Mail, MapPin, MessageSquareQuote, Settings, ShieldCheck, Sparkles, UserRoundSearch, Users } from "lucide-react";
+import { Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 
 const groups = [
   { label: "Workspace", links: [
@@ -33,60 +28,38 @@ const groups = [
   ] },
 ] as const;
 
-function AdminNav({ inSheet = false }: { inSheet?: boolean }) {
-  const pathname = usePathname();
-  return (
-    <nav className="workspace-nav" aria-label="Admin navigation">
-      {groups.map(({ label, links }) => (
-        <div key={label} className="workspace-nav-group">
-          <p className="workspace-nav-label">{label}</p>
-          <ul aria-label={label}>
-            {links.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href || (href !== "/admin" && pathname?.startsWith(`${href}/`));
-              const link = (
-                <Link href={href} aria-current={active ? (pathname === href ? "page" : "location") : undefined} prefetch={false}>
-                  <Icon aria-hidden="true" />
-                  <span>{label}</span>
-                </Link>
-              );
-              return <li key={href}>{inSheet ? <SheetClose asChild>{link}</SheetClose> : link}</li>;
-            })}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  );
-}
 
 export function AdminSidebar() {
-  return (
-    <aside className="workspace-sidebar workspace-glass">
-      <Link href="/admin" className="workspace-brand workspace-sidebar-brand">
+  const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
+  return <Sidebar className="admin-standard-sidebar" collapsible="offcanvas">
+    <SidebarHeader>
+      <Link href="/admin" className="workspace-brand px-2 py-2">
         <span className="workspace-mark" aria-hidden="true">V</span>
         <span><strong>VeilCode</strong><small>Workspace</small></span>
       </Link>
-      <AdminNav />
-    </aside>
-  );
-}
-
-export function AdminMobileNav() {
-  return (
-    <div className="workspace-mobile-nav">
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button type="button" variant="outline" size="icon" className="workspace-icon-button" aria-label="Open admin navigation">
-            <Menu aria-hidden="true" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="workspace-scope workspace-nav-sheet motion-reduce:animate-none motion-reduce:transition-none">
-          <SheetHeader>
-            <SheetTitle>VeilCode workspace</SheetTitle>
-            <SheetDescription className="sr-only">Choose an admin page.</SheetDescription>
-          </SheetHeader>
-          <AdminNav inSheet />
-        </SheetContent>
-      </Sheet>
-    </div>
-  );
+    </SidebarHeader>
+    <SidebarContent>
+      <nav aria-label="Admin navigation">
+        {groups.map(({ label, links }) => <SidebarGroup key={label}>
+          <SidebarGroupLabel>{label}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu aria-label={label}>
+              {links.map(({ href, label, icon: Icon }) => {
+                const active = pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
+                return <SidebarMenuItem key={href}>
+                  <SidebarMenuButton asChild isActive={active}>
+                    <Link href={href} prefetch={false} aria-current={active ? (pathname === href ? "page" : "location") : undefined}
+                      onClick={() => { if (isMobile) setOpenMobile(false); }}>
+                      <Icon aria-hidden="true" /><span>{label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>;
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>)}
+      </nav>
+    </SidebarContent>
+  </Sidebar>;
 }

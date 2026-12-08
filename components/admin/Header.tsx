@@ -1,17 +1,17 @@
 ﻿import Link from "next/link";
-import { ArrowUpRight, LogOut } from "lucide-react";
-import { SignOutButton } from "@clerk/nextjs";
+import { ArrowUpRight } from "lucide-react";
 import type { AdminContext } from "@/lib/auth/admin";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ThemedUserButton } from "@/components/auth/ThemedUserButton";
 import { Button } from "@/components/ui/button";
-import { AdminMobileNav } from "./Sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { ConfirmSignOutButton } from "./ConfirmSignOutButton";
 
 export function AdminHeader({ admin }: { admin: AdminContext }) {
   return (
     <header className="workspace-header workspace-glass">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <AdminMobileNav />
+        <SidebarTrigger className="workspace-icon-button" />
         <Link href="/admin" className="workspace-brand">
           <span className="workspace-mark" aria-hidden="true">V</span>
           <span><strong>VeilCode</strong><small>Workspace</small></span>
@@ -24,11 +24,7 @@ export function AdminHeader({ admin }: { admin: AdminContext }) {
         <ThemeToggle size="sm" className="workspace-theme" />
         <span className="sr-only">Signed in as {admin.name ?? admin.email}</span>
         <ThemedUserButton />
-        <SignOutButton redirectUrl="/">
-          <Button type="button" variant="ghost" size="icon" className="workspace-icon-button" aria-label="Sign out" title="Sign out">
-            <LogOut aria-hidden="true" />
-          </Button>
-        </SignOutButton>
+        <ConfirmSignOutButton />
       </div>
     </header>
   );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LogoMark, PrimaryButton, WordMark } from "./Primitives";
 import { NAV_LINKS } from "@/constants";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { usePathname } from "next/navigation";
 
 export function MobileDrawer({
   open,
@@ -12,6 +13,7 @@ export function MobileDrawer({
   onClose: () => void;
 }) {
   const panel = useRef<HTMLElement>(null);
+  const pathname = usePathname();
   /* Lock scroll when drawer is open */
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -133,22 +135,27 @@ export function MobileDrawer({
 
             {/* Nav links */}
             <nav className="flex flex-col px-4 py-6 gap-1 flex-1 overflow-y-auto">
-              {NAV_LINKS.map(({ label, href }) => (
+              {NAV_LINKS.map(({ label, href }) => {
+                const active = pathname === href || pathname.startsWith(href + "/");
+                return (
                 <Link
                   key={label}
                   href={href}
+                  aria-current={active ? (pathname === href ? "page" : "location") : undefined}
                   onClick={onClose}
                   className="flex items-center justify-between px-4 py-3.5 rounded-lg
                     font-sans text-base font-normal text-ink-muted
                     hover:text-ink hover:bg-surface-hi
-                    transition-colors duration-150 no-underline group"
+                    transition-colors duration-150 no-underline group
+                    aria-[current]:bg-brand-dim aria-[current]:text-brand aria-[current]:font-semibold
+                    aria-[current]:shadow-[inset_3px_0_var(--color-brand)]"
                 >
                   <span>{label}</span>
-                  <span className="text-ink-faint transition-colors duration-150 group-hover:text-brand text-sm">
+                  <span aria-hidden="true" className="text-ink-faint transition-colors duration-150 group-hover:text-brand text-sm">
                     →
                   </span>
                 </Link>
-              ))}
+              );})}
             </nav>
 
             {/* Drawer footer CTA */}

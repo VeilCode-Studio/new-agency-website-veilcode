@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowLeft, LogOut, ShieldAlert } from "lucide-react";
-import { SignOutButton, useUser } from "@clerk/nextjs";
+import { useUser } from "@clerk/nextjs";
+import { SignOutConfirmation } from "@/components/auth/SignOutConfirmation";
 import { Button } from "@/components/ui/button";
 
 export default function NoAccessPage() {
@@ -16,9 +17,9 @@ export default function NoAccessPage() {
       {email && <p className="rounded-xl border border-line bg-surface p-3 text-sm [overflow-wrap:anywhere]">Signed in as <strong>{email}</strong></p>}
       <div className="mt-2 flex flex-wrap gap-2">
         {user ? (
-          <SignOutButton redirectUrl="/sign-in">
-            <Button type="button"><LogOut aria-hidden="true" /> Try another email</Button>
-          </SignOutButton>
+          <SignOutConfirmation redirectUrl="/sign-in">{(request) => (
+            <Button type="button" onClick={request}><LogOut aria-hidden="true" /> Try another email</Button>
+          )}</SignOutConfirmation>
         ) : (
           <Button asChild><Link href="/sign-in"><ArrowLeft aria-hidden="true" /> Back to sign-in</Link></Button>
         )}

@@ -1,5 +1,11 @@
 /* Admin and auth share these colors without changing the public site's theme. */
 .workspace-scope {
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-accent: var(--surface-hi);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--ring);
   --page: #f2e9dc;
   --surface: #f6eee3;
   --surface-hi: #fff7ed;
@@ -263,6 +269,16 @@
   background: var(--surface-top);
 }
 .workspace-skip:not(:focus) { clip-path: inset(50%); }
+
+.workspace-standard-admin { gap: var(--workspace-edge); }
+.admin-standard-sidebar [data-slot="sidebar-group"] { padding-block: .25rem; }
+.admin-standard-sidebar [data-slot="sidebar-group-label"] { block-size: 1.5rem; font-weight: 650; }
+.admin-standard-sidebar [data-slot="sidebar-menu-button"][data-active="true"] { box-shadow: inset 3px 0 var(--brand); }
+.admin-standard-sidebar [data-slot="sidebar-menu-button"] { min-block-size: 2rem; }
+@media (max-height: 44rem) {
+  .admin-standard-sidebar [data-slot="sidebar-menu-button"] { block-size: 1.75rem; min-block-size: 1.75rem; }
+  .admin-standard-sidebar [data-slot="sidebar-header"] { padding-block: .25rem; }
+}
 
 .workspace-page-heading {
   display: flex;

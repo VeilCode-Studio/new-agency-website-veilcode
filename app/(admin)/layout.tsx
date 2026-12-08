@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { AdminSidebar } from "@/components/admin/Sidebar";
 import { AdminHeader } from "@/components/admin/Header";
 import { ClerkProvider } from "@clerk/nextjs";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import "@/app/workspace.css";
 
 export const dynamic = "force-dynamic";
@@ -15,14 +16,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const admin = await requireAdmin();
   return (
     <ClerkProvider>
-      <div className="workspace-scope workspace-scene workspace-admin">
+      <SidebarProvider defaultOpen className="workspace-scope workspace-scene workspace-standard-admin">
         <a className="workspace-skip" href="#admin-content">Skip to content</a>
-        <AdminHeader admin={admin} />
-        <div className="workspace-grid">
-          <AdminSidebar />
+        <AdminSidebar />
+        <div className="min-w-0 flex-1">
+          <AdminHeader admin={admin} />
+          <div className="workspace-grid">
           <main id="admin-content" tabIndex={-1} className="workspace-main workspace-glass">{children}</main>
+          </div>
         </div>
-      </div>
+      </SidebarProvider>
     </ClerkProvider>
   );
 }

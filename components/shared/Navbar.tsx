@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import { MobileDrawer } from "../extras/MobileDrawer";
 import { NAV_LINKS } from "@/constants";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import "./navbar.css";
 
 function DesktopNavLink({ label, href }: { label: string; href: string }) {
   const pathname = usePathname();
@@ -15,21 +16,20 @@ function DesktopNavLink({ label, href }: { label: string; href: string }) {
   const active =
     hrefPath === "/"
       ? pathname === "/" && !href.includes("#")
-      : pathname.startsWith(hrefPath);
+      : pathname === hrefPath || pathname.startsWith(hrefPath + "/");
 
   return (
     <Link
       href={href}
-      aria-current={active ? "page" : undefined}
-      className="relative group font-sans text-sm font-normal tracking-wide
+      aria-current={active ? (pathname === hrefPath ? "page" : "location") : undefined}
+      className="public-nav-link relative group font-sans text-sm font-normal tracking-wide
         text-ink-muted transition-colors duration-200 whitespace-nowrap
-        hover:text-ink no-underline"
+        hover:text-ink no-underline aria-[current]:text-brand aria-[current]:font-semibold!"
     >
       {label}
       <span
-        className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-brand
-          transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-250 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-        style={{ transform: active ? "scaleX(1)" : undefined }}
+        aria-hidden="true"
+        className="public-nav-indicator"
       />
     </Link>
   );
