@@ -4,7 +4,10 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import type { LocationMarket } from "@/constants/locations";
 
-export function LocationHero({ market }: { market: LocationMarket }) {
+export function LocationHero({ market, parent }: {
+  market: LocationMarket & { heroImage?: string; heroImageAlt?: string };
+  parent?: { name: string; href: string };
+}) {
   const stats = (market.stats ?? [market.statLine]).filter(Boolean);
   return (
     <section className="location-hero">
@@ -14,6 +17,10 @@ export function LocationHero({ market }: { market: LocationMarket }) {
           <span aria-hidden="true">/</span>
           <Link href="/locations">Locations</Link>
           <span aria-hidden="true">/</span>
+          {parent && <>
+            <Link href={parent.href}>{parent.name}</Link>
+            <span aria-hidden="true">/</span>
+          </>}
           <span aria-current="page">{market.countryName}</span>
         </nav>
         <div className="location-hero-grid">
@@ -48,9 +55,8 @@ export function LocationHero({ market }: { market: LocationMarket }) {
             </div>
             <div className="location-studio-image">
               <Image
-                src="/images/home/studio-workspace.webp"
-                alt="A laptop and engineering workspace, illustrating our digital product studio"
-                title="Laptop and engineering workspace"
+                src={market.heroImage ?? "/images/home/studio-workspace.webp"}
+                alt={market.heroImage ? (market.heroImageAlt ?? "") : "A laptop and engineering workspace, illustrating our digital product studio"}
                 fill
                 loading="eager"
                 fetchPriority="high"

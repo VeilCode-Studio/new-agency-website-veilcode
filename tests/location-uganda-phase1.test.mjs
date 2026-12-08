@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const locationData = readFileSync("constants/locations.ts", "utf8");
-const page = readFileSync("app/(client)/locations/[country]/page.tsx", "utf8");
+const page = readFileSync("app/(client)/locations/location-content.tsx", "utf8");
 const hero = readFileSync(
   "app/(client)/locations/[country]/_components/LocationHero.tsx",
   "utf8",
@@ -24,7 +24,7 @@ test("Uganda location has Phase 1 SEO and schema requirements", () => {
     /metaDescription:\s*"VeilCode is Kampala's digital product agency\. We build conversion-focused websites, mobile apps, and AI automation systems for Ugandan businesses ready to grow\."/,
   );
   assert.match(locationData, /ogImage:\s*"\/assets\/og\/uganda\.jpg"/);
-  assert.match(page, /image:\s*market\.ogImage/);
+  assert.match(page, /image:\s*page\.content\.ogImage/);
   assert.match(page, /localBusinessJsonLd/);
   assert.match(locationData, /schemaType:\s*"LocalBusiness"/);
   assert.match(locationData, /addressLocality:\s*"Kampala"/);
@@ -32,7 +32,7 @@ test("Uganda location has Phase 1 SEO and schema requirements", () => {
 });
 
 test("branded location metadata uses absolute titles to avoid duplicate VeilCode suffixes", () => {
-  assert.match(page, /title:\s*market\.metaTitle/);
+  assert.match(page, /title:\s*page\.content\.metaTitle/);
   // Branded titles are used as-is; everything else gets the suffix once.
   assert.match(metadataHelper, /titleIncludesBrand\(title\)\s*\?\s*title\s*:\s*`\$\{title\}\$\{TITLE_SUFFIX\}`/);
   assert.match(metadataHelper, /title:\s*\{\s*absolute:\s*fullTitle\s*\}/);
@@ -107,7 +107,8 @@ test("Australia location has Phase 5 SEO, schema, and offshore trust requirement
   assert.match(locationData, /Not a direct hire arrangement/);
   assert.match(locationData, /Pascua v Doessel/);
   assert.match(locationData, /Book a Discovery Sprint/);
-  assert.match(page, /areaServed:\s*market\.areaServed/);
+  // Remote markets are described by the page, without a separate business address.
+  assert.match(page, /const studio = path === "uganda"/);
   assert.match(body, /market\.detailSections/);
   assert.match(body, /market\.serviceCards/);
 });

@@ -5,7 +5,7 @@ import {
   getPublishedSeoServices,
   getPublishedSeoPages,
 } from "@/queries";
-import { LOCATION_MARKETS } from "@/constants/locations";
+import { getLiveLocations } from "@/lib/locations/read";
 import { pageUrl } from "@/lib/seo/site";
 
 // Regenerate hourly so URLs and DB-driven lastmod values track the database
@@ -29,23 +29,15 @@ const STATIC_PAGE_LASTMOD: Record<string, string> = {
   "/privacy-policy": "2026-10-20",
 };
 
-/** Same idea for the location pages, keyed by market slug. */
-const LOCATION_LASTMOD: Record<string, string> = {
-  uganda: "2026-10-21",
-  "united-states": "2026-10-21",
-  "united-kingdom": "2026-10-21",
-  canada: "2026-10-21",
-  australia: "2026-10-21",
-};
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fail loudly rather than publish a partial sitemap: if any query throws,
   // revalidation keeps serving the last complete sitemap.
-  const [serviceRows, projectRows, blogRows, seoPageRows] = await Promise.all([
+  const [serviceRows, projectRows, blogRows, seoPageRows, locationRows] = await Promise.all([
     getPublishedSeoServices(),
     getAllProjects(),
     getPublishedBlogs(),
     getPublishedSeoPages(),
+    getLiveLocations(),
   ]);
 
   const staticUrls = Object.entries(STATIC_PAGE_LASTMOD).map(
@@ -62,12 +54,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: service.updatedAt,
     }));
 
-  const locationUrls = LOCATION_MARKETS.map((market) => ({
-    url: pageUrl(`/locations/${market.slug}`),
-    // Omit lastmod rather than invent one for a market missing from the map.
-    ...(LOCATION_LASTMOD[market.slug]
-      ? { lastModified: LOCATION_LASTMOD[market.slug] }
-      : {}),
+  const locationUrls = locationRows.map(({ path, publishedAt }) => ({
+    url: pageUrl(`/locations/${path}`),
+    lastModified: publishedAt ?? undefined,
   }));
 
   const seoPageUrls = seoPageRows.map((page) => ({

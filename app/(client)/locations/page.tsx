@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { LOCATION_MARKETS } from "@/constants/locations";
+import { getLiveLocations, locationLanguages } from "@/lib/locations/read";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { locationAlternateLanguages } from "@/lib/seo/locationAlternates";
 import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { StructuredData } from "@/lib/seo/StructuredData";
 
@@ -16,16 +15,20 @@ const baseMetadata = buildPageMetadata({
   image: "/assets/og/uganda.jpg",
 });
 
-export const metadata = {
-  ...baseMetadata,
-  alternates: {
-    ...baseMetadata.alternates,
-    languages: locationAlternateLanguages,
-  },
-  keywords: [],
-};
+export const revalidate = 300;
 
-export default function LocationsPage() {
+export async function generateMetadata() {
+  return {
+    ...baseMetadata,
+    alternates: {
+      ...baseMetadata.alternates,
+      languages: locationLanguages(await getLiveLocations()),
+    },
+  };
+}
+
+export default async function LocationsPage() {
+  const locations = (await getLiveLocations()).filter(({ path }) => !path.includes("/"));
   return (
     <>
       <StructuredData
@@ -51,14 +54,14 @@ export default function LocationsPage() {
             studio remotely.
           </p>
           <div className="location-hub-grid">
-            {LOCATION_MARKETS.map((market) => (
+            {locations.map(({ path, content: market }) => (
               <Link
                 className="location-hub-card"
-                key={market.slug}
-                href={`/locations/${market.slug}`}
+                key={path}
+                href={`/locations/${path}`}
               >
                 <p className="location-eyebrow">
-                  {market.slug === "uganda"
+                  {path === "uganda"
                     ? "Our home studio"
                     : "Remote delivery"}
                 </p>

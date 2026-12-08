@@ -111,7 +111,7 @@ export function LocationBody({
           retryLabel="Retry page"
         />
       )}
-      <section className="location-section" aria-labelledby="market-context">
+      {market.painPoints.length > 0 && <section className="location-section" aria-labelledby="market-context">
         <div className="location-container">
           <div className="location-heading">
             <p className="location-eyebrow">Your market, understood</p>
@@ -137,7 +137,7 @@ export function LocationBody({
             })}
           </div>
         </div>
-      </section>
+      </section>}
       <section
         className="location-section location-section-tinted"
         id="services"
@@ -301,7 +301,7 @@ export function LocationBody({
           </div>
         </section>
       )}
-      <section
+      {market.industries.length > 0 && <section
         className="location-section location-section-tinted"
         aria-labelledby="location-industries"
       >
@@ -344,9 +344,9 @@ export function LocationBody({
             })}
           </div>
         </div>
-      </section>
+      </section>}
       <WebsitePricing market={market.slug} />
-      <section
+      {market.faqs.length > 0 && <section
         className="location-section"
         aria-labelledby="location-questions"
       >
@@ -368,7 +368,7 @@ export function LocationBody({
               return (
                 <details key={faq.question}>
                   <summary>
-                    <h3>{faq.question}</h3>
+                    <span className="location-faq-question">{faq.question}</span>
                     <Plus size={18} aria-hidden="true" />
                   </summary>
                   <p>
@@ -387,7 +387,7 @@ export function LocationBody({
             })}
           </div>
         </div>
-      </section>
+      </section>}
       <section
         className="location-section location-closing"
         aria-labelledby="location-cta"

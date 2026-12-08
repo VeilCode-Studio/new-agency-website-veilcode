@@ -611,7 +611,7 @@ a.location-text-link:hover svg {
 .location-faqs summary::-webkit-details-marker {
   display: none;
 }
-.location-faqs h3 {
+.location-faq-question {
   font-size: 16px;
   margin: 0;
   letter-spacing: -0.015em;

@@ -26,6 +26,7 @@ const NAV = [
   { href: "/admin/services",   label: "Services",    icon: Sparkles },
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { href: "/admin/seo-pages",  label: "SEO Pages",   icon: BookOpenText },
+  { href: "/admin/locations", label: "Locations", icon: BookOpenText },
   { href: "/admin/blog",       label: "Blog",        icon: FileText },
   { href: "/admin/careers",    label: "Careers",     icon: UserRoundSearch },
   { href: "/admin/inquiries",  label: "Inquiries",   icon: Inbox },

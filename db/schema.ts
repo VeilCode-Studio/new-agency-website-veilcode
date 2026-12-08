@@ -9,6 +9,7 @@ import {
   integer,
 } from "drizzle-orm/pg-core";
 import type { BlogAuthor, TocEntry, ContentBlock } from "@/constants/blog";
+import type { LocationContent } from "@/lib/locations/schema";
 import type {
   BlogPostClasses,
   ProjectClasses,
@@ -26,6 +27,15 @@ export const appSettings = pgTable("app_settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const locationPages = pgTable("location_pages", {
+  path: text("path").primaryKey(),
+  draft: jsonb("draft").$type<LocationContent>().notNull(),
+  live: jsonb("live").$type<LocationContent>(),
+  sortOrder: integer("sort_order").default(100).notNull(),
+  revision: integer("revision").default(1).notNull(),
+  publishedAt: timestamp("published_at"),
 });
 
 // Newsletter subscriptions
