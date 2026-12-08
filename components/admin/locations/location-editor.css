@@ -1,0 +1,61 @@
+.location-editor { min-inline-size: 0; }
+.location-editor-toolbar {
+  position: sticky;
+  top: calc(var(--workspace-edge) + var(--workspace-header-height) + .5rem);
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-block-end: 1rem;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+.location-editor-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.location-editor-outline, .location-editor-canvas, .location-editor-inspector { min-inline-size: 0; }
+.location-editor-outline nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+.location-editor-outline button { justify-content: space-between; gap: .5rem; height: auto; min-block-size: 2.25rem; text-align: start; }
+.location-editor-canvas { border: 1px solid var(--line); border-radius: 1.2rem; padding: clamp(1rem, 2vw, 1.75rem); background: var(--surface-top); }
+.location-editor-section-heading { margin-block-end: 1.5rem; }
+.location-editor-section-heading h2 { font-size: 1.65rem; font-weight: 650; letter-spacing: -.04em; }
+.location-editor-section-heading p { margin-block-start: .4rem; font-size: .88rem; color: var(--ink-muted); }
+.location-editor-field-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.location-editor-story-fields { display: grid; gap: 1.2rem; }
+.location-editor-story-fields input { min-block-size: 3rem; font-size: 1.35rem; font-weight: 650; letter-spacing: -.025em; }
+.location-editor-story-fields textarea { min-block-size: 7rem; line-height: 1.7; }
+.location-editor-blocks { border-block-start: 1px solid var(--line); padding-block-start: 1.5rem; }
+.location-editor-blocks textarea { font-size: 1rem; line-height: 1.7; min-block-size: 8rem; }
+.location-editor-items, .location-editor-inspector { display: grid; gap: 1rem; }
+.location-editor-empty { padding: 1.5rem; border: 1px dashed var(--line-hi); border-radius: 1rem; margin-block-end: 1rem; color: var(--ink-muted); font-size: .9rem; }
+.location-editor-item { background: var(--surface); box-shadow: none; }
+.location-editor-item legend { overflow-wrap: anywhere; }
+.location-search-preview { overflow-wrap: anywhere; }
+.location-rich-editor { border: 1px solid var(--line-hi); border-radius: .75rem; background: var(--surface-top); }
+.location-rich-toolbar { display: flex; flex-wrap: wrap; gap: .2rem; padding: .4rem; border-block-end: 1px solid var(--line); }
+.location-rich-document { min-block-size: 12rem; padding: 1.25rem; font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+.location-rich-document:focus { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: .75rem; }
+.location-rich-document p + p { margin-block-start: .75rem; }
+.location-rich-document ul { list-style: disc; padding-inline-start: 1.5rem; }
+.location-rich-document ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.location-rich-document a { text-decoration: underline; color: var(--brand); }
+.location-rich-loading { min-block-size: 12rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: .75rem; }
+@media (min-width: 72rem) {
+  .location-editor-workspace { grid-template-columns: 10rem minmax(0, 1fr); }
+  .location-editor-outline { position: sticky; top: calc(var(--workspace-edge) + var(--workspace-header-height) + 6rem); }
+  .location-editor-outline nav { display: grid; }
+  .location-editor-inspector { grid-column: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 90rem) {
+  .location-editor-workspace { grid-template-columns: 10rem minmax(0, 1fr) 15rem; }
+  .location-editor-inspector { grid-column: auto; grid-template-columns: minmax(0, 1fr); position: sticky; top: calc(var(--workspace-edge) + var(--workspace-header-height) + 6rem); }
+  .location-editor-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .location-editor-field-grid > :has(textarea) { grid-column: 1 / -1; }
+}
+@media (max-width: 40rem) {
+  .location-editor-toolbar { position: static; }
+  .location-editor-toolbar button, .location-editor-toolbar a { min-block-size: 2.75rem; }
+  .location-editor-outline button { min-block-size: 2.75rem; }
+}

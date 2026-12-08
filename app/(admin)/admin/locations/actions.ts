@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { locationContent, locationDraft, locationKey } from "@/lib/locations/schema";
 import { LIVE_LOCATIONS_TAG } from "@/lib/locations/read";
 import { getLocationMarket, getMarketCountryCode } from "@/constants/locations";
+import { cleanRichText } from "@/lib/mcp/schemas";
 
 export async function saveLocation(
   existingPath: string | null,
@@ -37,7 +38,7 @@ export async function saveLocation(
   if (intent !== "unpublish") {
     try {
       const schema = intent === "publish" ? locationContent : locationDraft;
-      draft = schema.parse(JSON.parse(String(form.get("content"))));
+      draft = cleanRichText(schema.parse(JSON.parse(String(form.get("content")))));
     } catch (error) {
       const issue = (error as { issues?: { path: PropertyKey[]; message: string }[] }).issues?.[0];
       return { error: issue ? `${issue.path.join(" → ")}: ${issue.message}` : "Check the location content and try again." };

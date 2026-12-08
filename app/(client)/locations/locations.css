@@ -953,3 +953,6 @@ a.location-text-link:hover svg {
     scroll-behavior: auto !important;
   }
 }
+.location-rich-content p + p { margin-block-start: .85rem; }
+.location-rich-content ul { list-style: disc; padding-inline-start: 1.5rem; }
+.location-rich-content ol { list-style: decimal; padding-inline-start: 1.5rem; }

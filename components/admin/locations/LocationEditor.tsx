@@ -10,36 +10,15 @@ import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import Link from "next/link";
+import { ArrowDown, ArrowUp, Copy, Eye, Plus, Save, Trash2 } from "lucide-react";
+import type { ContentBlock } from "@/constants/blog";
+import { BodyEditor, HeroUploader } from "@/components/admin/blog/BlogPostForm";
+import { Badge } from "@/components/ui/badge";
+import "./location-editor.css";
+import { RichTextEditor } from "./RichTextEditor";
 
 type FieldSpec = readonly [name: string, label: string, style?: "long" | "required" | "required-long"];
-const sections: Array<[string, FieldSpec[]]> = [
-  ["Location and search", [
-    ["countryName", "Location name", "required"], ["shortName", "Short display name", "required"],
-    ["countryCode", "Two-letter country code", "required"], ["metaTitle", "Search title", "required"],
-    ["metaDescription", "Search description", "required-long"], ["ogImage", "Social sharing image URL"],
-  ]],
-  ["Hero", [
-    ["eyebrow", "Intro label"], ["h1", "Page heading", "required"], ["heroCopy", "Introduction", "required-long"],
-    ["heroImage", "Hero image URL"], ["heroImageAlt", "Hero image alt text"], ["locationBadge", "Location caption"],
-    ["primaryCtaLabel", "Primary button label"], ["primaryCtaHref", "Primary button link"],
-    ["secondaryCtaLabel", "Secondary button label"], ["secondaryCtaHref", "Secondary button link"],
-    ["statLine", "Trust statement"],
-  ]],
-  ["Page sections", [
-    ["whyTitle", "Local needs heading"], ["deliveryTitle", "Delivery heading"],
-    ["pricingContext", "Pricing and delivery introduction", "required-long"], ["detailTitle", "Details heading"],
-    ["industriesTitle", "Industries heading"], ["servicesTitle", "Services heading"],
-    ["portfolioTitle", "Portfolio heading"], ["portfolioCta", "Portfolio text", "long"],
-    ["faqTitle", "FAQ heading"], ["crossMarketLabel", "Related locations heading"],
-  ]],
-  ["Closing section", [
-    ["ctaCopy", "Closing heading", "required"], ["ctaBody", "Closing paragraph", "long"],
-    ["ctaLabel", "Closing button label", "required"],
-  ]],
-];
-const listFields = [
-  ["stats", "Trust points"], ["deliveryNotes", "Delivery steps"], ["serviceFocus", "Featured service IDs"],
-] as const;
 const repeaters: Array<[string, string, FieldSpec[], string?]> = [
   ["painPoints", "Local needs", [["title", "Heading"], ["body", "Description", "long"]], "body"],
   ["detailSections", "Detail sections", [["title", "Heading"], ["body", "Description", "long"], ["ctaLabel", "Link label"], ["ctaHref", "Link URL"]]],
@@ -96,90 +75,212 @@ function updateItem(item: Item, key: string, value: string, textKey?: string): I
   return fields;
 }
 
+
+const panels = [
+  { key: "story", label: "Page content", description: "Build your introduction and rich content with the same blocks used in blog posts." },
+  { key: "hero", label: "Hero & images", description: "Choose your lead image, introduction and calls to action." },
+  { key: "painPoints", label: "Local needs", description: "Explain what matters to businesses in this location." },
+  { key: "delivery", label: "Delivery", description: "Set expectations for pricing and how you work together." },
+  { key: "detailSections", label: "Detail sections", description: "Add supporting sections and links." },
+  { key: "serviceCards", label: "Services", description: "Select the services you offer in this location." },
+  { key: "portfolioItems", label: "Featured work", description: "Connect relevant projects to this market." },
+  { key: "industries", label: "Industries", description: "Show the industries you serve." },
+  { key: "faqs", label: "FAQs", description: "Answer your visitors' questions." },
+  { key: "closing", label: "Closing & links", description: "Set the closing message and related locations." },
+  { key: "search", label: "Search & location", description: "Manage the page identity, search listing and public URL." },
+] as const;
+const panelFields: Record<string, FieldSpec[]> = {
+  story: [["h1", "Page heading", "required"], ["heroCopy", "Introduction", "required-long"]],
+  hero: [["eyebrow", "Intro label"], ["locationBadge", "Location caption"], ["primaryCtaLabel", "Primary button label"], ["primaryCtaHref", "Primary button link"], ["secondaryCtaLabel", "Secondary button label"], ["secondaryCtaHref", "Secondary button link"], ["statLine", "Trust statement"]],
+  painPoints: [["whyTitle", "Section heading"]],
+  delivery: [["deliveryTitle", "Section heading"], ["pricingContext", "Pricing and delivery introduction", "required-long"]],
+  detailSections: [["detailTitle", "Section heading"]],
+  serviceCards: [["servicesTitle", "Section heading"]],
+  portfolioItems: [["portfolioTitle", "Section heading"], ["portfolioCta", "Portfolio text", "long"]],
+  industries: [["industriesTitle", "Section heading"]],
+  faqs: [["faqTitle", "Section heading"]],
+  closing: [["ctaCopy", "Closing heading", "required"], ["ctaBody", "Closing paragraph", "long"], ["ctaLabel", "Closing button label", "required"], ["crossMarketLabel", "Related locations heading"]],
+  search: [["countryName", "Location name", "required"], ["shortName", "Short display name", "required"], ["countryCode", "Two-letter country code", "required"], ["metaTitle", "Search title", "required"], ["metaDescription", "Search description", "required-long"]],
+};
+
 export function LocationEditor({ row, countries, canUnpublish = true }: {
   row?: typeof locationPages.$inferSelect;
   countries: Array<{ path: string; name: string }>;
   canUnpublish?: boolean;
 }) {
   const [values, setValues] = useState<Record<string, unknown>>({ ...emptyPage, ...row?.draft });
+  const [active, setActive] = useState<string>(row ? "story" : "search");
+  const [dirty, setDirty] = useState(false);
   const [parent, setParent] = useState("");
   const [slug, setSlug] = useState("");
-  const [listText, setListText] = useState(() => Object.fromEntries(
-    listFields.map(([key]) => [key, row?.draft[key]?.join("\n") ?? ""]),
-  ));
+  const [lists, setLists] = useState<Record<string, string>>({
+    stats: row?.draft.stats?.join("\n") ?? "",
+    deliveryNotes: row?.draft.deliveryNotes.join("\n") ?? "",
+    serviceFocus: row?.draft.serviceFocus.join("\n") ?? "",
+  });
   const [state, action, pending] = useActionState(saveLocation.bind(null, row?.path ?? null, row?.revision ?? 0), { error: "" });
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (state.error) errorRef.current?.focus(); }, [state]);
-  const change = (field: string, value: unknown) => setValues((current) => ({ ...current, [field]: value }));
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const change = (field: string, value: unknown) => {
+    setDirty(true);
+    setValues((current) => ({ ...current, [field]: value }));
+  };
+  const field = (spec: FieldSpec) => {
+    const key = spec[0];
+    return <TextField key={key} id={key} spec={spec} value={String(values[key] ?? "")}
+      onChange={(value) => change(key, key === "countryCode" ? value.toUpperCase() : value || (key === "eyebrow" ? "" : undefined))} />;
+  };
+  const listField = (key: string, label: string) => <Field>
+    <FieldLabel htmlFor={key}>{label}</FieldLabel>
+    <Textarea id={key} value={lists[key]} rows={4} aria-describedby={key + "-help"}
+      onChange={(event) => {
+        const value = event.target.value;
+        setLists((current) => ({ ...current, [key]: value }));
+        const lines = value.split("\n").map((line) => line.trim()).filter(Boolean);
+        change(key, key === "stats" && !lines.length ? undefined : lines);
+      }} />
+    <p id={key + "-help"} className="text-xs text-muted-foreground">One item per line.</p>
+  </Field>;
 
-  return <form action={action} className="grid max-w-3xl gap-5">
+  function itemEditor(key: string) {
+    const definition = repeaters.find(([name]) => name === key);
+    if (!definition) return null;
+    const [, title, fields, textKey] = definition;
+    const items = (values[key] as Item[] | undefined) ?? [];
+    const move = (from: number, to: number) => {
+      const next = [...items];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      change(key, next);
+    };
+    return <div className="location-editor-items">
+      {items.length === 0 && <div className="location-editor-empty">No {title.toLowerCase()} yet. Add an item to start this section.</div>}
+      {items.map((item, index) => <Card key={index} className="location-editor-item"><CardContent>
+        <FieldSet>
+          <FieldLegend className="mb-0">{itemValue(item, fields[0][0], textKey) || title + " item " + (index + 1)}</FieldLegend>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <Button type="button" variant="ghost" size="icon" disabled={index === 0} aria-label={"Move " + title + " item " + (index + 1) + " up"} onClick={() => move(index, index - 1)}><ArrowUp aria-hidden="true" /></Button>
+              <Button type="button" variant="ghost" size="icon" disabled={index === items.length - 1} aria-label={"Move " + title + " item " + (index + 1) + " down"} onClick={() => move(index, index + 1)}><ArrowDown aria-hidden="true" /></Button>
+              <Button type="button" variant="ghost" size="icon" disabled={items.length >= 40} aria-label={"Duplicate " + title + " item " + (index + 1)} onClick={() => change(key, [...items.slice(0, index + 1), structuredClone(item), ...items.slice(index + 1)])}><Copy aria-hidden="true" /></Button>
+              <Button type="button" variant="ghost" size="icon" aria-label={"Remove " + title + " item " + (index + 1)} onClick={() => change(key, items.filter((_, position) => position !== index))}><Trash2 aria-hidden="true" /></Button>
+            </div>
+          </div>
+          <div className="location-editor-field-grid">
+            {fields.map((spec) => <TextField key={spec[0]} id={key + "-" + index + "-" + spec[0]} spec={spec}
+              value={itemValue(item, spec[0], textKey)}
+              onChange={(value) => change(key, items.map((entry, position) => position === index ? updateItem(entry, spec[0], value, textKey) : entry))} />)}
+          </div>
+        </FieldSet>
+      </CardContent></Card>)}
+      <Button type="button" variant="outline" className="justify-self-start" disabled={items.length >= 40}
+        onClick={() => change(key, [...items, textKey ? "" : {}])}><Plus aria-hidden="true" /> Add {title.toLowerCase()} item</Button>
+    </div>;
+  }
+
+  const current = panels.find((panel) => panel.key === active)!;
+  const path = row?.path ?? [parent, slug].filter(Boolean).join("/");
+  const body = (values.body as ContentBlock[] | undefined) ?? [];
+  return <form action={action} className="location-editor" aria-label="Location editor">
     <input type="hidden" name="content" value={JSON.stringify(values)} />
-    {!row && <Card><CardContent>
-      <FieldSet>
-        <FieldLegend>Public URL</FieldLegend>
-        <Field>
-          <FieldLabel htmlFor="location-parent">Parent country</FieldLabel>
-          <NativeSelect id="location-parent" name="parent" value={parent} onChange={(event) => setParent(event.target.value)}>
-            <NativeSelectOption value="">None (country page)</NativeSelectOption>
-            {countries.map(({ path, name }) => <NativeSelectOption key={path} value={path}>{name}</NativeSelectOption>)}
-          </NativeSelect>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="location-slug">URL slug (required)</FieldLabel>
-          <Input id="location-slug" name="slug" required maxLength={60} pattern="[a-z0-9]+(-[a-z0-9]+)*"
-            autoCapitalize="none" spellCheck={false} aria-describedby="location-slug-help"
-            value={slug} onChange={(event) => setSlug(event.target.value)} />
-          <p id="location-slug-help" className="text-sm text-muted-foreground">Use lowercase letters, numbers and hyphens. The URL is fixed after the first save.</p>
-        </Field>
-      </FieldSet>
-    </CardContent></Card>}
-
-    {sections.map(([name, fields]) => <Card key={name}><CardContent>
-      <FieldSet>
-        <FieldLegend>{name}</FieldLegend>
-        {fields.map((spec) => {
-          const key = spec[0];
-          return <TextField key={key} id={key} spec={spec} value={String(values[key] ?? "")}
-            onChange={(value) => change(key, key === "countryCode" ? value.toUpperCase() : value || (key === "eyebrow" ? "" : undefined))} />;
-        })}
-      </FieldSet>
-    </CardContent></Card>)}
-    <Card><CardContent><FieldSet>
-      <FieldLegend>Lists</FieldLegend>
-      <p className="text-sm text-muted-foreground">Enter one item per line.</p>
-      {listFields.map(([key, label]) => <Field key={key}>
-        <FieldLabel htmlFor={key}>{label}</FieldLabel>
-        <Textarea id={key} className="md:text-base" value={listText[key]}
-          onChange={(event) => {
-            const value = event.target.value;
-            setListText((current) => ({ ...current, [key]: value }));
-            const lines = value.split("\n").map((line) => line.trim()).filter(Boolean);
-            change(key, key === "stats" && !lines.length ? undefined : lines);
-          }} />
-      </Field>)}
-    </FieldSet></CardContent></Card>
-    {repeaters.map(([key, title, fields, textKey]) => {
-      const items = (values[key] as Item[] | undefined) ?? [];
-      return <Card key={key}><CardContent><FieldSet>
-        <FieldLegend>{title}</FieldLegend>
-        {items.map((item, index) => <FieldSet key={index} className="rounded-lg border p-4">
-          <FieldLegend>{title} item {index + 1}</FieldLegend>
-          {fields.map((spec) => <TextField key={spec[0]} id={`${key}-${index}-${spec[0]}`} spec={spec}
-            value={itemValue(item, spec[0], textKey)}
-            onChange={(value) => change(key, items.map((entry, position) => position === index ? updateItem(entry, spec[0], value, textKey) : entry))} />)}
-          <Button type="button" variant="outline" className="self-start" aria-label={`Remove ${title} item ${index + 1}`}
-            onClick={() => change(key, items.filter((_, position) => position !== index))}>Remove item</Button>
-        </FieldSet>)}
-        <Button type="button" variant="outline" className="self-start" disabled={items.length >= 40}
-          onClick={() => change(key, [...items, textKey ? "" : {}])}>Add item</Button>
-      </FieldSet></CardContent></Card>;
-    })}
-    <p ref={errorRef} tabIndex={-1} role="alert" className="text-sm text-destructive">{state.error}</p>
-    <div className="flex flex-wrap gap-2">
-      <Button type="submit" name="intent" value="draft" variant="outline" disabled={pending}>Save draft</Button>
-      <Button type="submit" name="intent" value="publish" disabled={pending}>Publish page</Button>
-      {row?.live && canUnpublish && <Button type="submit" name="intent" value="unpublish" variant="destructive" disabled={pending}>Unpublish page</Button>}
+    <div className="location-editor-toolbar">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="outline">{row?.live ? "Published" : "Draft"}</Badge>
+        <span className="text-sm text-muted-foreground" role="status">{pending ? "Saving…" : dirty ? "Unsaved changes" : "Draft is saved"}</span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {row && <Button asChild variant="outline"><Link href={"/admin/locations/preview/" + row.path} target="_blank" rel="noopener noreferrer"><Eye aria-hidden="true" /> Preview saved draft</Link></Button>}
+        <Button type="submit" name="intent" value="draft" variant="outline" disabled={pending}><Save aria-hidden="true" /> Save draft</Button>
+        <Button type="submit" name="intent" value="publish" disabled={pending}>Publish changes</Button>
+      </div>
     </div>
-    <p role="status" className="text-sm text-muted-foreground">{pending ? "Saving location…" : ""}</p>
+    <p ref={errorRef} tabIndex={-1} role="alert" className="text-sm text-destructive">{state.error}</p>
+    <div className="location-editor-workspace">
+      <aside className="location-editor-outline">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Page sections</p>
+        <nav aria-label="Location sections">
+          {panels.map((panel) => <Button key={panel.key} type="button" variant={active === panel.key ? "secondary" : "ghost"} aria-pressed={active === panel.key}
+            onClick={() => setActive(panel.key)}>
+            <span>{panel.label}</span>
+            {Array.isArray(values[panel.key]) && <span className="text-xs text-muted-foreground">{(values[panel.key] as unknown[]).length}</span>}
+          </Button>)}
+        </nav>
+      </aside>
+      <div className="location-editor-canvas">
+        <div className="location-editor-section-heading">
+          <h2>{current.label}</h2><p>{current.description}</p>
+        </div>
+        {panels.map((panel) => <section key={panel.key} hidden={active !== panel.key} aria-label={panel.label}>
+          <div className="grid gap-6">
+            {!row && panel.key === "search" && <Card><CardContent><FieldSet>
+              <FieldLegend>Public URL</FieldLegend>
+              <Field><FieldLabel htmlFor="location-parent">Parent country</FieldLabel>
+                <NativeSelect id="location-parent" name="parent" value={parent} onChange={(event) => { setParent(event.target.value); setDirty(true); }}>
+                  <NativeSelectOption value="">None (country page)</NativeSelectOption>
+                  {countries.map(({ path, name }) => <NativeSelectOption key={path} value={path}>{name}</NativeSelectOption>)}
+                </NativeSelect>
+              </Field>
+              <Field><FieldLabel htmlFor="location-slug">URL slug</FieldLabel>
+                <Input id="location-slug" name="slug" maxLength={60} autoCapitalize="none" spellCheck={false}
+                  value={slug} onChange={(event) => { setSlug(event.target.value); setDirty(true); }} />
+                <p className="text-xs text-muted-foreground">Use lowercase letters, numbers and hyphens. The URL is fixed after the first save.</p>
+              </Field>
+            </FieldSet></CardContent></Card>}
+            <div className={panel.key === "story" ? "location-editor-story-fields" : "location-editor-field-grid"}>
+              {panelFields[panel.key]?.map(field)}
+            </div>
+            {panel.key === "story" && <div className="location-editor-blocks">
+              <div className="mb-4 flex items-center justify-between gap-2"><h3 className="font-semibold">Rich page content</h3><Badge variant="outline">{body.length} blocks</Badge></div>
+              {body.length === 0 && <p className="location-editor-empty">Add headings, paragraphs, lists, callouts or data blocks. This content appears below the hero.</p>}
+              <BodyEditor body={body} RichInput={RichTextEditor} onChange={(next) => change("body", next)} />
+            </div>}
+            {panel.key === "hero" && <>
+              <FieldSet><FieldLegend>Hero image</FieldLegend>
+                <HeroUploader src={String(values.heroImage ?? "") || null} alt={String(values.heroImageAlt ?? "")}
+                  onSrcChange={(src) => change("heroImage", src || undefined)} onAltChange={(alt) => change("heroImageAlt", alt)} />
+                {field(["heroImage", "Image URL"])}
+              </FieldSet>
+              {listField("stats", "Trust points")}
+            </>}
+            {panel.key === "delivery" && listField("deliveryNotes", "Delivery steps")}
+            {panel.key === "serviceCards" && listField("serviceFocus", "Featured service IDs")}
+            {itemEditor(panel.key)}
+            {panel.key === "closing" && itemEditor("crossMarketLinks")}
+            {panel.key === "search" && <FieldSet><FieldLegend>Social sharing image</FieldLegend>
+              <HeroUploader src={String(values.ogImage ?? "") || null} alt="Social sharing image"
+                onSrcChange={(src) => change("ogImage", src || undefined)} onAltChange={() => {}} />
+              {field(["ogImage", "Image URL"])}
+            </FieldSet>}
+          </div>
+        </section>)}
+      </div>
+      <aside className="location-editor-inspector">
+        <Card><CardContent className="grid gap-4">
+          <h2 className="font-semibold">Search appearance</h2>
+          <div className="location-search-preview">
+            <p className="text-xs text-muted-foreground">veilcode.studio / locations / {path || "your-location"}</p>
+            <p className="mt-2 text-lg leading-snug text-brand">{String(values.metaTitle || values.h1 || "Your page title")}</p>
+            <p className="mt-1 text-sm text-ink-muted">{String(values.metaDescription || "Add a search description to help visitors understand this page.")}</p>
+          </div>
+          <p className="text-xs text-muted-foreground">{String(values.metaTitle ?? "").length} title characters · {String(values.metaDescription ?? "").length} description characters</p>
+          <Button type="button" variant="outline" onClick={() => setActive("search")}>Edit search details</Button>
+        </CardContent></Card>
+        <Card><CardContent className="grid gap-3">
+          <h2 className="font-semibold">Publishing</h2>
+          <p className="text-sm text-muted-foreground">Save a private draft, preview it, then publish when the page is ready.</p>
+          <p className="text-xs text-muted-foreground break-all">/locations/{path || "your-location"}</p>
+          {row?.live && canUnpublish && <Button type="submit" name="intent" value="unpublish" variant="destructive" disabled={pending}>Unpublish page</Button>}
+        </CardContent></Card>
+      </aside>
+    </div>
   </form>;
 }

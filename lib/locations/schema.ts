@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { blogPostInputSchema } from "@/lib/blog/validation";
 
 const slug = z.string().max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const locationKey = z.string().max(121).refine((path) => {
@@ -12,6 +13,7 @@ const list = <T extends z.ZodType>(item: T) => z.array(item).max(40);
 const image = link.refine((value) => value.startsWith("/") || value.startsWith("https://res.cloudinary.com/"), "Use a site image or Cloudinary URL.");
 
 export const locationContent = z.object({
+  body: blogPostInputSchema.shape.body.optional(),
   countryName: required,
   shortName: required,
   countryCode: z.string().regex(/^[A-Z]{2}$/),

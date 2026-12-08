@@ -216,7 +216,8 @@ const proseInline =
   "[&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 " +
   "[&_a:hover]:text-brand/80";
 
-export function ArticleBody({ blocks }: { blocks: ContentBlock[] }) {
+export function ArticleBody({ blocks, richParagraphs = false }: { blocks: ContentBlock[]; richParagraphs?: boolean }) {
+  const Paragraph = richParagraphs ? "div" : "p";
   return (
     <div className="min-w-0 max-w-full">
       {blocks.map((block, i) => {
@@ -247,7 +248,7 @@ export function ArticleBody({ blocks }: { blocks: ContentBlock[] }) {
 
           case "p":
             return (
-              <p
+              <Paragraph
                 key={i}
                 className={`font-sans text-[16px] font-light text-ink-muted
                   leading-[1.9] mb-5 break-words ${proseInline}`}

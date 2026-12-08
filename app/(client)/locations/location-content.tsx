@@ -11,6 +11,7 @@ import { SITE_NAME } from "@/lib/seo/site";
 import { locationAlternateLanguages } from "@/lib/seo/locationAlternates";
 import { LocationBody } from "./[country]/_components/LocationBody";
 import { LocationHero } from "./[country]/_components/LocationHero";
+import { ArticleBody } from "@/app/(client)/blog/[slug]/ArticleBody";
 
 export async function getPublicLocation(path: string) {
   return (await getLiveLocations()).find((page) => page.path === path);
@@ -76,6 +77,11 @@ export async function LocationContentView({ path, content, preview = false }: {
         })} />}
       </>}
       <LocationHero market={market} parent={parent && { name: parent.content.countryName, href: `/locations/${parent.path}` }} />
+      {content.body?.length ? (
+        <section className="location-section" aria-label="About this location">
+          <div className="location-container location-rich-content"><ArticleBody blocks={content.body} richParagraphs /></div>
+        </section>
+      ) : null}
       {cities.length > 0 && (
         <section className="location-section" aria-labelledby="location-cities">
           <div className="location-container">

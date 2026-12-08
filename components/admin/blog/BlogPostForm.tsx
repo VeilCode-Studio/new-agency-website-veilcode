@@ -214,7 +214,7 @@ function ChipEditor({
 
 // Hero image uploader
 
-function HeroUploader({
+export function HeroUploader({
   src,
   alt,
   onSrcChange,
@@ -564,6 +564,7 @@ function BlockEditor({
   onDown,
   canUp,
   canDown,
+  RichInput,
 }: {
   block: ContentBlock;
   onUpdate: (b: ContentBlock) => void;
@@ -572,6 +573,7 @@ function BlockEditor({
   onDown: () => void;
   canUp: boolean;
   canDown: boolean;
+  RichInput?: React.ComponentType<{ value: string; onChange: (value: string) => void; label: string }>;
 }) {
   function changeType(type: BlockType) {
     onUpdate(emptyBlock(type));
@@ -636,7 +638,9 @@ function BlockEditor({
           />
         )}
 
-        {block.type === "p" && (
+        {block.type === "p" && (RichInput ? (
+          <RichInput value={block.html} onChange={(html) => onUpdate({ ...block, html })} label="Paragraph content" />
+        ) : (
           <textarea
             value={block.html}
             onChange={(e) => onUpdate({ ...block, html: e.target.value })}
@@ -644,7 +648,7 @@ function BlockEditor({
             rows={4}
             className={textareaCls}
           />
-        )}
+        ))}
 
         {(block.type === "ul" || block.type === "ol") && (
           <div className="space-y-2">
@@ -1004,12 +1008,14 @@ function BlockEditor({
   );
 }
 
-function BodyEditor({
+export function BodyEditor({
   body,
   onChange,
+  RichInput,
 }: {
   body: ContentBlock[];
   onChange: (v: ContentBlock[]) => void;
+  RichInput?: React.ComponentType<{ value: string; onChange: (value: string) => void; label: string }>;
 }) {
   function update(i: number, b: ContentBlock) {
     onChange(body.map((block, idx) => (idx === i ? b : block)));
@@ -1028,6 +1034,7 @@ function BodyEditor({
         <BlockEditor
           key={i}
           block={block}
+          RichInput={RichInput}
           onUpdate={(b) => update(i, b)}
           onRemove={() => onChange(body.filter((_, idx) => idx !== i))}
           onUp={() => move(i, i - 1)}
