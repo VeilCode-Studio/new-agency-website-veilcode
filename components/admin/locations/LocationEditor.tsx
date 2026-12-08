@@ -17,6 +17,9 @@ import { BodyEditor, HeroUploader } from "@/components/admin/blog/BlogPostForm";
 import { Badge } from "@/components/ui/badge";
 import "./location-editor.css";
 import { RichTextEditor } from "./RichTextEditor";
+import { VisualLocationBuilder } from "./VisualLocationBuilder";
+import { getLocationSections } from "@/lib/locations/sections";
+import type { LocationSection } from "@/lib/locations/schema";
 
 type FieldSpec = readonly [name: string, label: string, style?: "long" | "required" | "required-long"];
 const repeaters: Array<[string, string, FieldSpec[], string?]> = [
@@ -91,7 +94,7 @@ const panels = [
 ] as const;
 const panelFields: Record<string, FieldSpec[]> = {
   story: [["h1", "Page heading", "required"], ["heroCopy", "Introduction", "required-long"]],
-  hero: [["eyebrow", "Intro label"], ["locationBadge", "Location caption"], ["primaryCtaLabel", "Primary button label"], ["primaryCtaHref", "Primary button link"], ["secondaryCtaLabel", "Secondary button label"], ["secondaryCtaHref", "Secondary button link"], ["statLine", "Trust statement"]],
+  hero: [["h1", "Page heading", "required"], ["heroCopy", "Introduction", "required-long"], ["eyebrow", "Intro label"], ["locationBadge", "Location caption"], ["primaryCtaLabel", "Primary button label"], ["primaryCtaHref", "Primary button link"], ["secondaryCtaLabel", "Secondary button label"], ["secondaryCtaHref", "Secondary button link"], ["statLine", "Trust statement"]],
   painPoints: [["whyTitle", "Section heading"]],
   delivery: [["deliveryTitle", "Section heading"], ["pricingContext", "Pricing and delivery introduction", "required-long"]],
   detailSections: [["detailTitle", "Section heading"]],
@@ -108,16 +111,15 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
   countries: Array<{ path: string; name: string }>;
   canUnpublish?: boolean;
 }) {
-  const [values, setValues] = useState<Record<string, unknown>>({ ...emptyPage, ...row?.draft });
-  const [active, setActive] = useState<string>(row ? "story" : "search");
+  const [page, setPage] = useState<Record<string, unknown>>({ ...emptyPage, ...row?.draft, sections: getLocationSections(row?.draft ?? emptyPage) });
+  const [selected, setSelected] = useState(row ? "hero" : "search");
+  const sections = page.sections as LocationSection[];
+  const chosen = sections.find((section) => section.id === selected);
+  const values: Record<string, unknown> = chosen?.type === "existing" ? { ...page, ...chosen.content } : page;
+  const [active, setActive] = useState<string>(row ? "hero" : "search");
   const [dirty, setDirty] = useState(false);
   const [parent, setParent] = useState("");
   const [slug, setSlug] = useState("");
-  const [lists, setLists] = useState<Record<string, string>>({
-    stats: row?.draft.stats?.join("\n") ?? "",
-    deliveryNotes: row?.draft.deliveryNotes.join("\n") ?? "",
-    serviceFocus: row?.draft.serviceFocus.join("\n") ?? "",
-  });
   const [state, action, pending] = useActionState(saveLocation.bind(null, row?.path ?? null, row?.revision ?? 0), { error: "" });
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (state.error) errorRef.current?.focus(); }, [state]);
@@ -132,7 +134,7 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
   }, [dirty]);
   const change = (field: string, value: unknown) => {
     setDirty(true);
-    setValues((current) => ({ ...current, [field]: value }));
+    setPage((current) => chosen?.type === "existing" ? { ...current, sections: (current.sections as LocationSection[]).map((section) => section.id === chosen.id && section.type === "existing" ? { ...section, content: { ...section.content, [field]: value } } : section) } : { ...current, [field]: value });
   };
   const field = (spec: FieldSpec) => {
     const key = spec[0];
@@ -141,10 +143,9 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
   };
   const listField = (key: string, label: string) => <Field>
     <FieldLabel htmlFor={key}>{label}</FieldLabel>
-    <Textarea id={key} value={lists[key]} rows={4} aria-describedby={key + "-help"}
+    <Textarea id={key} value={((values[key] as string[] | undefined) ?? []).join("\n")} rows={4} aria-describedby={key + "-help"}
       onChange={(event) => {
         const value = event.target.value;
-        setLists((current) => ({ ...current, [key]: value }));
         const lines = value.split("\n").map((line) => line.trim()).filter(Boolean);
         change(key, key === "stats" && !lines.length ? undefined : lines);
       }} />
@@ -187,15 +188,21 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
     </div>;
   }
 
-  const current = panels.find((panel) => panel.key === active)!;
+  const selectSection = (id: string) => {
+    setSelected(id);
+    const entry = sections.find((section) => section.id === id);
+    const panelMap: Record<string, string> = { services: "serviceCards", details: "detailSections", work: "portfolioItems", markets: "closing", pricing: "automatic", cities: "automatic", seo: "automatic" };
+    setActive(entry?.type === "existing" ? panelMap[entry.source] ?? entry.source : id);
+  };
   const path = row?.path ?? [parent, slug].filter(Boolean).join("/");
   const body = (values.body as ContentBlock[] | undefined) ?? [];
   return <form action={action} className="location-editor" aria-label="Location editor">
-    <input type="hidden" name="content" value={JSON.stringify(values)} />
+    <input type="hidden" name="content" value={JSON.stringify(page)} />
+    {!row && <><input type="hidden" name="parent" value={parent} /><input type="hidden" name="slug" value={slug} /></>}
     <div className="location-editor-toolbar">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">{row?.live ? "Published" : "Draft"}</Badge>
-        <span className="text-sm text-muted-foreground" role="status">{pending ? "Saving…" : dirty ? "Unsaved changes" : "Draft is saved"}</span>
+        <span className="text-sm text-muted-foreground" role="status">{pending ? "Saving…" : dirty || !row ? "Unsaved changes" : "Draft is saved"}</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {row && <Button asChild variant="outline"><Link href={"/admin/locations/preview/" + row.path} target="_blank" rel="noopener noreferrer"><Eye aria-hidden="true" /> Preview saved draft</Link></Button>}
@@ -204,39 +211,28 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
       </div>
     </div>
     <p ref={errorRef} tabIndex={-1} role="alert" className="text-sm text-destructive">{state.error}</p>
-    <div className="location-editor-workspace">
-      <aside className="location-editor-outline">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Page sections</p>
-        <nav aria-label="Location sections">
-          {panels.map((panel) => <Button key={panel.key} type="button" variant={active === panel.key ? "secondary" : "ghost"} aria-pressed={active === panel.key}
-            onClick={() => setActive(panel.key)}>
-            <span>{panel.label}</span>
-            {Array.isArray(values[panel.key]) && <span className="text-xs text-muted-foreground">{(values[panel.key] as unknown[]).length}</span>}
-          </Button>)}
-        </nav>
-      </aside>
-      <div className="location-editor-canvas">
-        <div className="location-editor-section-heading">
-          <h2>{current.label}</h2><p>{current.description}</p>
-        </div>
+    <VisualLocationBuilder content={page as Partial<LocationContent>} path={path} sections={sections} selected={selected} onSelect={selectSection}
+      onChange={(next) => { setDirty(true); setPage((current) => ({ ...current, sections: next })); }}
+      inspector={<div className="visual-legacy-fields">
+        {active === "automatic" && <p className="text-sm text-muted-foreground">{chosen?.type === "existing" && chosen.source === "pricing" ? "This section uses the site's shared pricing. Use cards or rich text for a custom local offer." : "This section uses published pages from the website. Its links update automatically as you publish locations and services."} You can move, hide, or remove it here.</p>}
         {panels.map((panel) => <section key={panel.key} hidden={active !== panel.key} aria-label={panel.label}>
           <div className="grid gap-6">
             {!row && panel.key === "search" && <Card><CardContent><FieldSet>
               <FieldLegend>Public URL</FieldLegend>
               <Field><FieldLabel htmlFor="location-parent">Parent country</FieldLabel>
-                <NativeSelect id="location-parent" name="parent" value={parent} onChange={(event) => { setParent(event.target.value); setDirty(true); }}>
+                <NativeSelect id="location-parent" value={parent} onChange={(event) => { setParent(event.target.value); setDirty(true); }}>
                   <NativeSelectOption value="">None (country page)</NativeSelectOption>
                   {countries.map(({ path, name }) => <NativeSelectOption key={path} value={path}>{name}</NativeSelectOption>)}
                 </NativeSelect>
               </Field>
               <Field><FieldLabel htmlFor="location-slug">URL slug</FieldLabel>
-                <Input id="location-slug" name="slug" maxLength={60} autoCapitalize="none" spellCheck={false}
+                <Input id="location-slug" maxLength={60} autoCapitalize="none" spellCheck={false}
                   value={slug} onChange={(event) => { setSlug(event.target.value); setDirty(true); }} />
                 <p className="text-xs text-muted-foreground">Use lowercase letters, numbers and hyphens. The URL is fixed after the first save.</p>
               </Field>
             </FieldSet></CardContent></Card>}
             <div className={panel.key === "story" ? "location-editor-story-fields" : "location-editor-field-grid"}>
-              {panelFields[panel.key]?.map(field)}
+              {(panel.key === "story" ? [] : panelFields[panel.key] ?? []).map(field)}
             </div>
             {panel.key === "story" && <div className="location-editor-blocks">
               <div className="mb-4 flex items-center justify-between gap-2"><h3 className="font-semibold">Rich page content</h3><Badge variant="outline">{body.length} blocks</Badge></div>
@@ -244,6 +240,7 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
               <BodyEditor body={body} RichInput={RichTextEditor} onChange={(next) => change("body", next)} />
             </div>}
             {panel.key === "hero" && <>
+              <Field><FieldLabel htmlFor="hero-layout">Hero layout</FieldLabel><NativeSelect id="hero-layout" value={String(page.heroLayout ?? "studio")} onChange={(e) => change("heroLayout", e.target.value)}><NativeSelectOption value="studio">Studio — image alongside copy</NativeSelectOption><NativeSelectOption value="editorial">Editorial — large heading and wide image</NativeSelectOption><NativeSelectOption value="centered">Centered — focused introduction</NativeSelectOption></NativeSelect></Field>
               <FieldSet><FieldLegend>Hero image</FieldLegend>
                 <HeroUploader src={String(values.heroImage ?? "") || null} alt={String(values.heroImageAlt ?? "")}
                   onSrcChange={(src) => change("heroImage", src || undefined)} onAltChange={(alt) => change("heroImageAlt", alt)} />
@@ -262,25 +259,8 @@ export function LocationEditor({ row, countries, canUnpublish = true }: {
             </FieldSet>}
           </div>
         </section>)}
-      </div>
-      <aside className="location-editor-inspector">
-        <Card><CardContent className="grid gap-4">
-          <h2 className="font-semibold">Search appearance</h2>
-          <div className="location-search-preview">
-            <p className="text-xs text-muted-foreground">veilcode.studio / locations / {path || "your-location"}</p>
-            <p className="mt-2 text-lg leading-snug text-brand">{String(values.metaTitle || values.h1 || "Your page title")}</p>
-            <p className="mt-1 text-sm text-ink-muted">{String(values.metaDescription || "Add a search description to help visitors understand this page.")}</p>
-          </div>
-          <p className="text-xs text-muted-foreground">{String(values.metaTitle ?? "").length} title characters · {String(values.metaDescription ?? "").length} description characters</p>
-          <Button type="button" variant="outline" onClick={() => setActive("search")}>Edit search details</Button>
-        </CardContent></Card>
-        <Card><CardContent className="grid gap-3">
-          <h2 className="font-semibold">Publishing</h2>
-          <p className="text-sm text-muted-foreground">Save a private draft, preview it, then publish when the page is ready.</p>
-          <p className="text-xs text-muted-foreground break-all">/locations/{path || "your-location"}</p>
-          {row?.live && canUnpublish && <Button type="submit" name="intent" value="unpublish" variant="destructive" disabled={pending}>Unpublish page</Button>}
-        </CardContent></Card>
-      </aside>
-    </div>
+        {row?.live && canUnpublish && selected === "search" && <Button type="submit" name="intent" value="unpublish" variant="destructive" disabled={pending}>Unpublish page</Button>}
+      </div>}
+    />
   </form>;
 }

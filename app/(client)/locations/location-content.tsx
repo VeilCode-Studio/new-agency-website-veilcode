@@ -12,6 +12,7 @@ import { locationAlternateLanguages } from "@/lib/seo/locationAlternates";
 import { LocationBody } from "./[country]/_components/LocationBody";
 import { LocationHero } from "./[country]/_components/LocationHero";
 import { ArticleBody } from "@/app/(client)/blog/[slug]/ArticleBody";
+import { VisualSection, sectionClass } from "@/components/locations/VisualSection";
 
 export async function getPublicLocation(path: string) {
   return (await getLiveLocations()).find((page) => page.path === path);
@@ -56,6 +57,15 @@ export async function LocationContentView({ path, content, preview = false }: {
   };
   const studio = path === "uganda" ? getLocationMarket("uganda") : null;
   const services = servicesResult.status === "fulfilled" ? servicesResult.value : [];
+  const bodyProps = {
+    services: services.filter((service) => content.serviceFocus.includes(service.id)),
+    projects: projectsResult.status === "fulfilled" ? projectsResult.value : [],
+    seoPages: seoResult.status === "fulfilled" && !city ? seoResult.value.filter((page) => page.countryCode?.toUpperCase() === content.countryCode) : [],
+    servicesUnavailable: servicesResult.status === "rejected",
+    projectsUnavailable: projectsResult.status === "rejected",
+  };
+  const story = (body = content.body) => body?.length ? <section className="location-section" aria-label="About this location"><div className="location-container location-rich-content"><ArticleBody blocks={body} richParagraphs /></div></section> : null;
+  const cityLinks = <section className="location-section" aria-label="Cities we serve"><div className="location-container"><h2>Cities we serve</h2><ul>{cities.map((page) => <li key={page.path}><Link className="location-text-link" href={`/locations/${page.path}`}>{page.content.countryName}</Link></li>)}</ul></div></section>;
   return (
     <>
       {!preview && <>
@@ -76,7 +86,17 @@ export async function LocationContentView({ path, content, preview = false }: {
           addressCountry: studio.addressCountry,
         })} />}
       </>}
-      <LocationHero market={market} parent={parent && { name: parent.content.countryName, href: `/locations/${parent.path}` }} />
+      <div data-location-section={preview ? "hero" : undefined}>
+        <LocationHero layout={content.heroLayout} market={market} parent={parent && { name: parent.content.countryName, href: `/locations/${parent.path}` }} />
+      </div>
+      {content.sections ? content.sections.filter((section) => !section.hidden).map((section) => (
+        <div key={section.id} data-location-section={preview ? section.id : undefined} id={"section-" + section.id}>
+          {section.type === "existing" ? <div className={sectionClass(section)}>
+            {section.source === "story" ? story(section.content?.body ?? content.body) : section.source === "cities" ? (cities.length > 0 ? cityLinks : null) :
+              <LocationBody {...bodyProps} services={services.filter((service) => (section.content?.serviceFocus ?? content.serviceFocus).includes(service.id))} market={{ ...market, ...section.content }} section={section.source} idPrefix={section.id + "-"} />}
+          </div> : <VisualSection section={section} />}
+        </div>
+      )) : <>
       {content.body?.length ? (
         <section className="location-section" aria-label="About this location">
           <div className="location-container location-rich-content"><ArticleBody blocks={content.body} richParagraphs /></div>
@@ -94,12 +114,9 @@ export async function LocationContentView({ path, content, preview = false }: {
       )}
       <LocationBody
         market={market}
-        services={services.filter((service) => content.serviceFocus.includes(service.id))}
-        projects={projectsResult.status === "fulfilled" ? projectsResult.value : []}
-        seoPages={seoResult.status === "fulfilled" && !city ? seoResult.value.filter((page) => page.countryCode?.toUpperCase() === content.countryCode) : []}
-        servicesUnavailable={servicesResult.status === "rejected"}
-        projectsUnavailable={projectsResult.status === "rejected"}
+        {...bodyProps}
       />
+      </>}
     </>
   );
 }

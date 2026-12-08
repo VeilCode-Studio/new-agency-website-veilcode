@@ -4,13 +4,14 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import type { LocationMarket } from "@/constants/locations";
 
-export function LocationHero({ market, parent }: {
+export function LocationHero({ market, parent, layout = "studio" }: {
+  layout?: "studio" | "editorial" | "centered";
   market: LocationMarket & { heroImage?: string; heroImageAlt?: string };
   parent?: { name: string; href: string };
 }) {
   const stats = (market.stats ?? [market.statLine]).filter(Boolean);
   return (
-    <section className="location-hero">
+    <section className={"location-hero location-hero-" + layout}>
       <div className="location-container">
         <nav className="location-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>

@@ -59,7 +59,10 @@ test("official MCP client initializes, discovers tools and receives validated re
       assert.ok(tools.some(tool => tool.name === name), name);
     }
     const locationSchema = await client.callTool({ name: "get_location_schema", arguments: {} });
-    assert.equal(JSON.parse(locationSchema.content[0].text).draft.type, "object");
+    const locationSchemaData = JSON.parse(locationSchema.content[0].text);
+    assert.equal(locationSchemaData.draft.type, "object");
+    assert.equal(locationSchemaData.draft.properties.sections.type, "array");
+    assert.match(locationSchemaData.composition, /Arrays replace entirely/);
     const invalidLocation = await client.callTool({ name: "create_location", arguments: { path: "../bad", content: {}, requestKey: "test-location-invalid" } });
     assert.equal(invalidLocation.isError, true);
     assert.ok(tools.some(tool => tool.name === "send_campaign" && tool.annotations.destructiveHint));

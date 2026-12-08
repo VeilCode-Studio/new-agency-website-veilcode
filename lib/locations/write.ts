@@ -3,7 +3,7 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { db } from "@/db/drizzle";
 import { locationPages } from "@/db/schema";
-import { locationContent, locationDraft, locationKey } from "./schema";
+import { locationContent, locationDraft, locationKey, validateLocationSections } from "./schema";
 import { LIVE_LOCATIONS_TAG } from "./read";
 import { getLocationMarket, getMarketCountryCode } from "@/constants/locations";
 import { cleanRichText } from "@/lib/mcp/schemas";
@@ -34,6 +34,7 @@ export async function writeLocation(input: WriteLocationInput, beforeWrite: (pub
   if (input.intent === "draft" || input.intent === "publish") {
     const validator = input.intent === "publish" ? locationContent : locationDraft;
     draft = cleanRichText(validator.parse({ ...current?.draft, ...input.content }));
+    if (input.intent === "publish") validateLocationSections(draft);
     if (original && input.intent === "publish" && draft.countryCode !== getMarketCountryCode(original)) {
       throw new Error("Keep the original country code for this existing regional URL.");
     }

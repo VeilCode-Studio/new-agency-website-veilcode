@@ -82,7 +82,11 @@ export function LocationBody({
   seoPages = [],
   servicesUnavailable = false,
   projectsUnavailable = false,
+  section,
+  idPrefix = "",
 }: {
+  section?: string;
+  idPrefix?: string;
   market: LocationMarket;
   services: Service[];
   projects: Project[];
@@ -103,19 +107,19 @@ export function LocationBody({
     }));
   return (
     <>
-      {(servicesUnavailable || projectsUnavailable) && (
+      {!section && ((servicesUnavailable || projectsUnavailable) && (
         <DataRecoveryNotice
           eyebrow="Location data issue"
           title="Some location content could not load."
           description="The page is still usable, but one or more content sections are temporarily unavailable. Refresh the page in a moment or contact us if the problem continues."
           retryLabel="Retry page"
         />
-      )}
-      {market.painPoints.length > 0 && <section className="location-section" aria-labelledby="market-context">
+      ))}
+      {(!section || section === "painPoints") && (market.painPoints.length > 0 && <section className="location-section" aria-labelledby={idPrefix + "market-context"}>
         <div className="location-container">
           <div className="location-heading">
             <p className="location-eyebrow">Your market, understood</p>
-            <h2 id="market-context">
+            <h2 id={idPrefix + "market-context"}>
               {market.whyTitle ?? `What we optimize for in ${market.shortName}`}
             </h2>
           </div>
@@ -137,17 +141,17 @@ export function LocationBody({
             })}
           </div>
         </div>
-      </section>}
-      <section
+      </section>)}
+      {(!section || section === "services") && (<section
         className="location-section location-section-tinted"
-        id="services"
-        aria-labelledby="location-services"
+        id={idPrefix + "services"}
+        aria-labelledby={idPrefix + "location-services"}
       >
         <div className="location-container">
           <div className="location-heading location-heading-row">
             <div>
               <p className="location-eyebrow">From idea to a working product</p>
-              <h2 id="location-services">
+              <h2 id={idPrefix + "location-services"}>
                 {market.servicesTitle ??
                   `Digital services for ${market.shortName}`}
               </h2>
@@ -187,12 +191,12 @@ export function LocationBody({
             </p>
           )}
         </div>
-      </section>
-      <section className="location-section" aria-labelledby="location-delivery">
+      </section>)}
+      {(!section || section === "delivery") && (<section className="location-section" aria-labelledby={idPrefix + "location-delivery"}>
         <div className="location-container location-delivery-grid">
           <div className="location-delivery-intro">
             <p className="location-eyebrow">A clear way forward</p>
-            <h2 id="location-delivery">
+            <h2 id={idPrefix + "location-delivery"}>
               {market.deliveryTitle ?? "How delivery works"}
             </h2>
             <p>{market.pricingContext}</p>
@@ -215,18 +219,18 @@ export function LocationBody({
             ))}
           </ol>
         </div>
-      </section>
-      {market.detailSections?.length ? (
+      </section>)}
+      {(!section || section === "details") && (market.detailSections?.length ? (
         <section
           className="location-section location-section-tinted"
-          aria-labelledby="location-remote"
+          aria-labelledby={idPrefix + "location-remote"}
         >
           <div className="location-container">
             <div className="location-heading">
               <p className="location-eyebrow">
                 Working together, across borders
               </p>
-              <h2 id="location-remote">
+              <h2 id={idPrefix + "location-remote"}>
                 {market.detailTitle ??
                   "Remote delivery, with clear expectations"}
               </h2>
@@ -247,18 +251,18 @@ export function LocationBody({
             </div>
           </div>
         </section>
-      ) : null}
-      {selectedProjects.length > 0 && (
+      ) : null)}
+      {(!section || section === "work") && (selectedProjects.length > 0 && (
         <section
           className="location-section"
-          id="work"
-          aria-labelledby="location-work"
+          id={idPrefix + "work"}
+          aria-labelledby={idPrefix + "location-work"}
         >
           <div className="location-container">
             <div className="location-heading location-heading-row">
               <div>
                 <p className="location-eyebrow">Work you can inspect</p>
-                <h2 id="location-work">
+                <h2 id={idPrefix + "location-work"}>
                   {market.portfolioTitle ?? "Selected studio work"}
                 </h2>
               </div>
@@ -286,8 +290,8 @@ export function LocationBody({
             )}
           </div>
         </section>
-      )}
-      {projectsUnavailable && projects.length === 0 && (
+      ))}
+      {(!section || section === "work") && (projectsUnavailable && projects.length === 0 && (
         <section className="location-section">
           <div className="location-container location-empty">
             <h2>Work examples are temporarily unavailable.</h2>
@@ -300,15 +304,15 @@ export function LocationBody({
             </Link>
           </div>
         </section>
-      )}
-      {market.industries.length > 0 && <section
+      ))}
+      {(!section || section === "industries") && (market.industries.length > 0 && <section
         className="location-section location-section-tinted"
-        aria-labelledby="location-industries"
+        aria-labelledby={idPrefix + "location-industries"}
       >
         <div className="location-container location-industries-layout">
           <div className="location-heading">
             <p className="location-eyebrow">Built around your business</p>
-            <h2 id="location-industries">
+            <h2 id={idPrefix + "location-industries"}>
               {market.industriesTitle ??
                 `Industries we support in ${market.shortName}`}
             </h2>
@@ -344,16 +348,16 @@ export function LocationBody({
             })}
           </div>
         </div>
-      </section>}
-      <WebsitePricing market={market.slug} />
-      {market.faqs.length > 0 && <section
+      </section>)}
+      {(!section || section === "pricing") && (<WebsitePricing market={market.slug} />)}
+      {(!section || section === "faqs") && (market.faqs.length > 0 && <section
         className="location-section"
-        aria-labelledby="location-questions"
+        aria-labelledby={idPrefix + "location-questions"}
       >
         <div className="location-container location-faq-layout">
           <div className="location-heading">
             <p className="location-eyebrow">Before we begin</p>
-            <h2 id="location-questions">
+            <h2 id={idPrefix + "location-questions"}>
               {market.faqTitle ?? "Questions, answered"}
             </h2>
             <p>Have a question about your particular project?</p>
@@ -387,15 +391,15 @@ export function LocationBody({
             })}
           </div>
         </div>
-      </section>}
-      <section
+      </section>)}
+      {(!section || section === "closing") && (<section
         className="location-section location-closing"
-        aria-labelledby="location-cta"
+        aria-labelledby={idPrefix + "location-cta"}
       >
         <div className="location-container location-cta-panel">
           <div>
             <p className="location-eyebrow">Your next chapter</p>
-            <h2 id="location-cta">{market.ctaCopy}</h2>
+            <h2 id={idPrefix + "location-cta"}>{market.ctaCopy}</h2>
             {market.ctaBody && <p>{market.ctaBody}</p>}
           </div>
           <Link
@@ -406,8 +410,8 @@ export function LocationBody({
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </div>
-      </section>
-      {seoPages.length > 0 && (
+      </section>)}
+      {(!section || section === "seo") && (seoPages.length > 0 && (
         <section className="location-related">
           <div className="location-container">
             <h2>More services for {market.shortName}</h2>
@@ -421,8 +425,8 @@ export function LocationBody({
             </div>
           </div>
         </section>
-      )}
-      {market.crossMarketLinks?.length ? (
+      ))}
+      {(!section || section === "markets") && (market.crossMarketLinks?.length ? (
         <nav className="location-related" aria-label="Other markets">
           <div className="location-container">
             <p>{market.crossMarketLabel ?? "Also serving clients in:"}</p>
@@ -436,7 +440,7 @@ export function LocationBody({
             </div>
           </div>
         </nav>
-      ) : null}
+      ) : null)}
     </>
   );
 }
