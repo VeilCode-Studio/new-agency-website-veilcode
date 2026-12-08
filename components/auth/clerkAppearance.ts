@@ -95,7 +95,39 @@ const sharedElements = {
 
 const DARK_FAMILY: ReadonlySet<AppTheme> = new Set(["dark", "midnight"]);
 
-export function getClerkAppearance(theme: AppTheme) {
+export function getClerkAppearance(theme: AppTheme, mode: "account" | "form" = "account") {
+  if (mode === "form") {
+    const isDark = DARK_FAMILY.has(theme);
+    return {
+      baseTheme: isDark ? dark : undefined,
+      options: { elevation: "flush" as const, logoPlacement: "none" as const, autoFocus: false },
+      variables: {
+        ...sharedVariables,
+        colorPrimary: isDark ? "#faeee0" : "#2c231f",
+        colorTextOnPrimaryBackground: isDark ? "#2c231f" : "#fff8ef",
+        colorText: isDark ? "#fcf3e7" : "#29211d",
+        colorTextSecondary: isDark ? "#d3c2af" : "#57483d",
+        colorInputText: isDark ? "#fcf3e7" : "#29211d",
+        colorInputBackground: isDark ? "#352e28" : "#fff7ed",
+        colorNeutral: isDark ? "#fcf3e7" : "#29211d",
+        colorBackground: "transparent",
+        colorDanger: isDark ? "#ffaaaa" : "#a63125",
+        spacingUnit: "0.8rem",
+        borderRadius: "0.85rem",
+        fontFamily: "inherit",
+        fontFamilyButtons: "inherit",
+      },
+      elements: {
+        rootBox: "workspace-auth-clerk-root",
+        cardBox: "workspace-auth-clerk-box",
+        headerTitle: "font-display text-2xl font-semibold tracking-tight text-ink",
+        headerSubtitle: "text-sm text-ink-muted",
+        formFieldInput: "workspace-auth-clerk-input",
+        formButtonPrimary: "workspace-auth-clerk-primary",
+        footerActionLink: "font-semibold text-brand",
+      },
+    };
+  }
   return {
     baseTheme: DARK_FAMILY.has(theme) ? dark : undefined,
     variables: variablesByTheme[theme],

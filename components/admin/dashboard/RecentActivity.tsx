@@ -60,11 +60,11 @@ export async function RecentActivity() {
   }
 
   return (
-    <div className="mt-10 grid gap-4 lg:grid-cols-2">
+    <div className="mt-3 grid gap-4 xl:grid-cols-2">
       {/* Projects */}
       <div className="rounded-xl border border-line bg-surface/40 overflow-hidden flex flex-col">
         <div className="border-b border-line px-5 py-4 flex items-center justify-between bg-surface/60">
-          <h2 className="font-display text-sm font-semibold tracking-wide text-ink">Recent Projects</h2>
+          <h3 className="font-display text-sm font-semibold tracking-wide text-ink">Recent projects</h3>
           <Link href="/admin/projects" className="text-[11px] font-medium text-brand hover:underline">View all</Link>
         </div>
         <div className="flex-1 p-0">
@@ -91,7 +91,7 @@ export async function RecentActivity() {
       {/* Services */}
       <div className="rounded-xl border border-line bg-surface/40 overflow-hidden flex flex-col">
         <div className="border-b border-line px-5 py-4 flex items-center justify-between bg-surface/60">
-          <h2 className="font-display text-sm font-semibold tracking-wide text-ink">Current Services</h2>
+          <h3 className="font-display text-sm font-semibold tracking-wide text-ink">Current services</h3>
           <Link href="/admin/services" className="text-[11px] font-medium text-brand hover:underline">View all</Link>
         </div>
         <div className="flex-1 p-0">
@@ -118,7 +118,7 @@ export async function RecentActivity() {
       {/* Blog Posts */}
       <div className="rounded-xl border border-line bg-surface/40 overflow-hidden flex flex-col">
         <div className="border-b border-line px-5 py-4 flex items-center justify-between bg-surface/60">
-          <h2 className="font-display text-sm font-semibold tracking-wide text-ink">Recent Blog Posts</h2>
+          <h3 className="font-display text-sm font-semibold tracking-wide text-ink">Recent blog posts</h3>
           <Link href="/admin/blog" className="text-[11px] font-medium text-brand hover:underline">View all</Link>
         </div>
         <div className="flex-1 p-0">
@@ -145,7 +145,7 @@ export async function RecentActivity() {
       {/* Inquiries */}
       <div className="rounded-xl border border-line bg-surface/40 overflow-hidden flex flex-col">
         <div className="border-b border-line px-5 py-4 flex items-center justify-between bg-surface/60">
-          <h2 className="font-display text-sm font-semibold tracking-wide text-ink">Latest Inquiries</h2>
+          <h3 className="font-display text-sm font-semibold tracking-wide text-ink">Latest inquiries</h3>
           <Link href="/admin/inquiries" className="text-[11px] font-medium text-brand hover:underline">View all</Link>
         </div>
         <div className="flex-1 p-0">

@@ -9,8 +9,8 @@ function isAppTheme(theme: string | undefined): theme is AppTheme {
   return !!theme && (APP_THEMES as readonly string[]).includes(theme);
 }
 
-export function useClerkAppearance() {
+export function useClerkAppearance(mode: "account" | "form" = "account") {
   const { resolvedTheme } = useTheme();
-  const theme: AppTheme = isAppTheme(resolvedTheme) ? resolvedTheme : "dark";
-  return useMemo(() => getClerkAppearance(theme), [theme]);
+  const theme: AppTheme = isAppTheme(resolvedTheme) ? resolvedTheme : "linen";
+  return useMemo(() => getClerkAppearance(theme, mode), [theme, mode]);
 }

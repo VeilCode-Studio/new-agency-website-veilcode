@@ -4,7 +4,7 @@ import { SignUp } from "@clerk/nextjs";
 import { useClerkAppearance } from "./useClerkAppearance";
 
 export function ThemedSignUp() {
-  const appearance = useClerkAppearance();
+  const appearance = useClerkAppearance("form");
   return (
     <SignUp
       appearance={appearance}
