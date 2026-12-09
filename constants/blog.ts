@@ -44,6 +44,7 @@ export type ContentBlock =
   | { type: "ol"; items: string[] }
   | { type: "code"; lang: string; code: string }
   | { type: "callout"; variant: "info" | "warning" | "tip"; html: string }
+  | { type: "cta"; title: string; description?: string; buttonLabel: string; href: string; variant?: "primary" | "secondary" }
   | {
       type: "stat-grid";
       title?: string;

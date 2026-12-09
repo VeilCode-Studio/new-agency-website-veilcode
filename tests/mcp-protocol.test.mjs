@@ -72,6 +72,7 @@ test("official MCP client initializes, discovers tools and receives validated re
     const schema = await client.callTool({ name: "get_content_schema", arguments: { resource: "blogs" } });
     assert.equal(schema.isError, undefined);
     assert.equal(JSON.parse(schema.content[0].text).type, "object");
+    assert.ok(JSON.parse(schema.content[0].text).properties.body.items.oneOf.some((block) => block.properties.type.const === "cta"));
     const bad = await client.callTool({ name: "list_records", arguments: { resource: "blogs", limit: 10000 } });
     assert.equal(bad.isError, true);
     const listed = await client.callTool({ name: "list_records", arguments: { resource: "projects" } });

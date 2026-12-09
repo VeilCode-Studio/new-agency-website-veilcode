@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useRef } from "react";
+import { useState, useTransition, useRef, useId } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +13,10 @@ import { cn } from "@/lib/utils";
 import type { BlogAuthor, TocEntry, ContentBlock } from "@/constants/blog";
 import type { BlogPostClasses } from "@/types/content";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Field as UiField, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { parseBlogJsonForForm } from "@/lib/blog/importJson";
 
 // Form data type
@@ -446,6 +450,7 @@ const BLOCK_LABELS: Record<BlockType, string> = {
   ol: "Numbered list",
   code: "Code block",
   callout: "Callout",
+  cta: "Call to action",
   "stat-grid": "Stat grid",
   chart: "Chart",
   divider: "Divider",
@@ -459,6 +464,7 @@ const BLOCK_TYPE_OPTIONS: BlockType[] = [
   "ol",
   "code",
   "callout",
+  "cta",
   "stat-grid",
   "chart",
   "divider",
@@ -477,6 +483,7 @@ function emptyBlock(type: BlockType): ContentBlock {
     case "ol":      return { type: "ol", items: [""] };
     case "code":    return { type: "code", lang: "tsx", code: "" };
     case "callout": return { type: "callout", variant: "info", html: "" };
+    case "cta": return { type: "cta", title: "", description: "", buttonLabel: "", href: "", variant: "primary" };
     case "stat-grid":
       return {
         type: "stat-grid",
@@ -575,6 +582,7 @@ function BlockEditor({
   canDown: boolean;
   RichInput?: React.ComponentType<{ value: string; onChange: (value: string) => void; label: string }>;
 }) {
+  const ctaId = useId();
   function changeType(type: BlockType) {
     onUpdate(emptyBlock(type));
   }
@@ -735,6 +743,14 @@ function BlockEditor({
             />
           </div>
         )}
+
+        {block.type === "cta" && <div className="grid gap-4">
+          <UiField><FieldLabel htmlFor={ctaId + "-title"}>CTA heading</FieldLabel><Input id={ctaId + "-title"} value={block.title} maxLength={180} onChange={(event) => onUpdate({ ...block, title: event.target.value })} /></UiField>
+          <UiField><FieldLabel htmlFor={ctaId + "-description"}>Supporting text</FieldLabel><Textarea id={ctaId + "-description"} value={block.description ?? ""} maxLength={2000} rows={3} onChange={(event) => onUpdate({ ...block, description: event.target.value })} /></UiField>
+          <UiField><FieldLabel htmlFor={ctaId + "-label"}>Link label</FieldLabel><Input id={ctaId + "-label"} value={block.buttonLabel} maxLength={100} onChange={(event) => onUpdate({ ...block, buttonLabel: event.target.value })} /></UiField>
+          <UiField><FieldLabel htmlFor={ctaId + "-href"}>Destination</FieldLabel><Input id={ctaId + "-href"} value={block.href} maxLength={2048} placeholder="/contact" aria-describedby={ctaId + "-help"} onChange={(event) => onUpdate({ ...block, href: event.target.value })} /><p id={ctaId + "-help"} className="text-xs text-muted-foreground">Use a site path or HTTPS URL that matches the action you promise.</p></UiField>
+          <UiField><FieldLabel htmlFor={ctaId + "-variant"}>Presentation</FieldLabel><NativeSelect id={ctaId + "-variant"} value={block.variant ?? "primary"} onChange={(event) => onUpdate({ ...block, variant: event.target.value as "primary" | "secondary" })}><NativeSelectOption value="primary">Primary — filled</NativeSelectOption><NativeSelectOption value="secondary">Secondary — outlined</NativeSelectOption></NativeSelect></UiField>
+        </div>}
 
         {block.type === "stat-grid" && (
           <div className="space-y-3">

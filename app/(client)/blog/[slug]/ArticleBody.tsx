@@ -1,5 +1,8 @@
 import { type ContentBlock } from "@/constants/blog";
 import { ArticleChart, ArticleStatGrid } from "./DataVisualizations";
+import { Button } from "@/components/ui/button";
+import { ArrowUpRight } from "lucide-react";
+import styles from "./article-body.module.css";
 
 /* ─── SYNTAX HIGHLIGHT ────────────────────────────────────────────────────── */
 /* Lightweight tokeniser — no external dep. Covers the languages we use:
@@ -219,7 +222,7 @@ const proseInline =
 export function ArticleBody({ blocks, richParagraphs = false }: { blocks: ContentBlock[]; richParagraphs?: boolean }) {
   const Paragraph = richParagraphs ? "div" : "p";
   return (
-    <div className="min-w-0 max-w-full">
+    <div className={`min-w-0 max-w-full ${styles.body}`}>
       {blocks.map((block, i) => {
         switch (block.type) {
           case "h2":
@@ -313,6 +316,15 @@ export function ArticleBody({ blocks, richParagraphs = false }: { blocks: Conten
             return (
               <Callout key={i} variant={block.variant} html={block.html} />
             );
+
+          case "cta":
+            return <section key={i} className={styles.cta} data-article-cta>
+              <h2 className={styles.ctaTitle}>{block.title}</h2>
+              {block.description && <p className={styles.ctaDescription}>{block.description}</p>}
+              <Button asChild variant={block.variant === "secondary" ? "outline" : "default"} className={`${styles.ctaLink} ${block.variant === "secondary" ? styles.secondary : ""}`}>
+                <a href={block.href} data-article-cta-link>{block.buttonLabel}<ArrowUpRight aria-hidden="true" /></a>
+              </Button>
+            </section>;
 
           case "stat-grid":
             return <ArticleStatGrid key={i} block={block} />;

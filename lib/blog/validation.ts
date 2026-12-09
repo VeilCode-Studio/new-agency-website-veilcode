@@ -69,6 +69,15 @@ const calloutSchema = z.object({
   html: trimmedString.min(1, "Callout content is required"),
 });
 
+const ctaSchema = z.object({
+  type: z.literal("cta"),
+  title: trimmedString.min(1, "CTA heading is required").max(180),
+  description: trimmedString.max(2000).optional(),
+  buttonLabel: trimmedString.min(1, "CTA link label is required").max(100),
+  href: trimmedString.max(2048).refine((value) => /^\/(?![\\/])[^\\\s]*$/.test(value) || /^https:\/\/[^\\\s]+$/.test(value), "Use a site path or HTTPS URL.").describe("The actual destination promised by the CTA label. Use a relevant enquiry page rather than a generic homepage."),
+  variant: z.enum(["primary", "secondary"]).optional().describe("Primary is a filled link; secondary is outlined. Use for deliberate calls to action, not ordinary reference links."),
+});
+
 const statGridSchema = z.object({
   type: z.literal("stat-grid"),
   title: optionalString,
@@ -153,6 +162,7 @@ const contentBlockSchema = z.discriminatedUnion("type", [
   orderedListSchema,
   codeSchema,
   calloutSchema,
+  ctaSchema,
   statGridSchema,
   chartSchema,
   dividerSchema,

@@ -4,7 +4,6 @@ import { build } from "esbuild";
 import { mkdir, writeFile, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const target = resolve("node_modules/.cache/location-sections-test.mjs");
@@ -13,6 +12,7 @@ const bundled = await build({
   stdin: { contents: `export * from './lib/locations/schema'; export * from './lib/locations/sections'; export * from './lib/locations/rich-text'; export * from './constants/locations'; export * from './app/(client)/locations/location-content';`, resolveDir: process.cwd(), loader: "tsx" },
   bundle: true, packages: "external", platform: "node", format: "esm", write: false, jsx: "automatic",
   plugins: [{ name: "isolated-renderer", setup(builder) {
+    builder.onLoad({ filter: /\.module\.css$/ }, () => ({ contents: `export default new Proxy({}, {get: (_, key) => String(key)});`, loader: "js" }));
     builder.onResolve({ filter: /^react$/ }, args => args.namespace === "fixture" ? { path: "react", external: true } : undefined);
     builder.onResolve({ filter: /^server-only$/ }, () => ({ path: "empty", namespace: "fixture" }));
     builder.onResolve({ filter: /^next\/(link|image)$/ }, args => ({ path: args.path, namespace: "fixture" }));
@@ -24,9 +24,9 @@ const bundled = await build({
   } }],
 });
 await writeFile(target, bundled.outputFiles[0].text);
-const module = await import(pathToFileURL(target).href);
+const rendererExports = await import(pathToFileURL(target).href);
 await unlink(target);
-const { locationContent, locationDraft, validateLocationSections, getLocationSections, locationRichHtml, getLocationMarket, LocationContentView } = module;
+const { locationContent, locationDraft, validateLocationSections, getLocationSections, locationRichHtml, getLocationMarket, LocationContentView } = rendererExports;
 const fixture = () => locationContent.parse({ ...getLocationMarket("uganda"), countryCode: "UG" });
 const render = async content => renderToStaticMarkup(await LocationContentView({ path: "uganda", content }));
 
