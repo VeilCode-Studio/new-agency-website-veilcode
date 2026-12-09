@@ -9,6 +9,7 @@ import { authorizeAgent, type AgentIdentity } from "./control";
 import { mutationCapabilities, type Capability } from "./policy";
 import { runMutation } from "./operations";
 import { cleanRichText, contentSchemas } from "./schemas";
+import { matchesRecordVersion } from "./version";
 
 export type Resource = keyof typeof contentSchemas;
 export const resourceSchema = z.enum(Object.keys(contentSchemas) as [Resource, ...Resource[]]);
@@ -73,7 +74,7 @@ export async function mutateRecord(identity: AgentIdentity, resource: Resource, 
     const current = action !== "create" && input.id !== undefined ? await repo.get(input.id) : undefined;
     if (action !== "create" && !current) throw new Error("Record not found.");
     if (current?.updatedAt && !input.expectedUpdatedAt) throw new Error("Supply expectedUpdatedAt from the latest get_record result to avoid overwriting someone else's changes.");
-    if (current?.updatedAt && new Date(String(current.updatedAt)).getTime() !== new Date(input.expectedUpdatedAt!).getTime()) throw new Error("Record changed. Read it again before editing.");
+    if (current?.updatedAt && !matchesRecordVersion(current.updatedAt, input.expectedUpdatedAt!)) throw new Error("Record changed. Read it again before editing.");
     if (resource === "campaigns" && current && current.status !== "draft") throw new Error("Only draft campaigns can be edited or deleted.");
     if (resource === "subscribers" && action !== "delete" && input.data?.subscribed === true && !current?.subscribed) throw new Error("Subscription requires the website's email confirmation flow. MCP cannot mark a new address confirmed.");
     let data: Record<string, unknown> = {};
